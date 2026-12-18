@@ -1,0 +1,16 @@
+{
+  "title": "episode_template",
+  "fps": 30,
+  "duration": 20.0,
+  "bpm": 120,
+  "mood": "cold_to_warm",
+  "beats": [
+    { "t": 0.0, "type": "cut", "label": "开场镜头", "sfx": null },
+    { "t": 2.0, "type": "hit", "label": "情绪重击", "sfx": "thud_low", "shake": 0.6 },
+    { "t": 5.0, "type": "mood_switch", "to": "warm", "label": "冷暖反转", "sfx": "whoosh_warm", "shake": 1.0 }
+  ],
+  "subtitles": [
+    { "start": 0.0, "end": 2.0, "text": "一张完好的纸", "align": "left-mid" },
+    { "start": 2.0, "end": 4.0, "text": "先得把它【弄伤】", "align": "center-top" }
+  ]
+}

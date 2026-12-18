@@ -1,0 +1,7 @@
+{
+  "name": "video-style-kit",
+  "version": "2.2.0",
+  "type": "module",
+  "description": "Modular Canvas 2D / HTML code-to-video asset library (coupled night desk props, cached lighting/themes, silhouette puppet, stage FX).",
+  "license": "MIT"
+}
