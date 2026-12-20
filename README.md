@@ -1,4 +1,4 @@
-# video-style-kit (v3.5.1)
+# video-style-kit (v3.5.2)
 
 Multi-style Canvas 2D / Three.js / HTML code-to-video asset library. Shared primitives live in `core/`, and every visual style is cleanly isolated under `styles/<style-name>/`.
 
@@ -6,7 +6,7 @@ Multi-style Canvas 2D / Three.js / HTML code-to-video asset library. Shared prim
 - `core/` — Cross-style shared utilities:
   - `math.js` (`mulberry32`, `clamp`, `lerp`, `smooth`, `seg`, `clampByte`, `getCachedPattern`)
   - `canvas-dsl.js` (`createFrameDSL`, `rng`, `rgba`, `mix`, `E`, `ss`, `fade`, `drawSoftEllipseGlow`)
-  - `stage-fx.js` (palette blend, grain, vignette)
+  - `stage-fx.js` (legacy global IIFE for classic `<script>` scenes: palette blend, grain, vignette)
   - `cinema-player.js` (`drawCinemaSubtitles`, `videoToWallTime`, `createBgmSyncController`, `playNoiseFoley`, `playPlink`)
   - `hud-overlay.css` (fixed top badge, watermark, auto-highlighted subtitles)
   - `beat_timeline.json` (beat & SFX timeline template)
@@ -17,15 +17,24 @@ Multi-style Canvas 2D / Three.js / HTML code-to-video asset library. Shared prim
   - `street-world.js` (`drawMidgroundStreetLife`, `drawForegroundFraming`, `drawBreathMist`, `drawWetCrosswalkStripes`, `drawCrosswalkSignal`)
   - `rain-actors.js` (`drawUmbrellaWalker`, `drawSharedUmbrellaCouple`, `drawSeatedWaitingPerson`, `drawSingleLegAndShoe`, `drawBipedalCloseUp`, `drawSingleBlurredPedestrian`, `drawBlurredPassersby`, `drawBlurredPassingLegs`)
 - `styles/science-macro/` — Anatomical Macro & Physics Visualizers:
+  - `index.js` (unified barrel export)
   - `feather-wing.js` (`drawAnatomicalFeather`, `drawAnatomicalGoldenWing`, `drawWingToPaperMorph`)
   - `huygens-pendulum.js` (`drawHuygensPendulums`, `drawHeadFrequencyOrb`, `drawOrbHarmonyArc` — 1665 Huygens coupled dual-pendulum beam & resonance visualizers)
 - `styles/night-desk-3d/` — Cinema-Grade Three.js Warm-Night Study Desk (v3.3):
+  - `index.js` (unified barrel export)
   - `desk-scene.js` (`createProceduralWoodTexture`, `createProceduralPaperTexture`, `createSoftDotTexture`, `createStarrySkyTexture`, `createMoonTexture`, `createNightDeskScene`)
   - `origami-paper.js` (`createOrigamiRig`)
 - `styles/night-desk/` — 3/4 High-Angle 2D Night Desk Illustration Style:
+  - `index.js` (unified barrel export for `env.js` + `props/`)
   - `env.js`, `props/` (`index.js`, `lamp.js`, `mug.js`, `books.js`, `plant.js`, `pencil.js`, `paper.js`, `hand.js`), `scenes/` (`opening.html`, `opening.cdn.html`, `standalone.html`)
 - `styles/silhouette-puppet/` — Cold-Fog Silhouette Puppet, 2D IK & Rim-Lit Actors:
-  - `STYLE.md`, `puppet.js`, `rimlit-actor.js`, `scenes/` (`puppet_studio.html`, `paper_wings_v1.html`)
+  - `index.js` (ESM barrel export for `rimlit-actor.js`)
+  - `STYLE.md`, `rimlit-actor.js`, `puppet.js` (legacy global IIFE for classic `<script>` scenes), `scenes/` (`puppet_studio.html`, `paper_wings_v1.html`)
+
+## Repository Verification
+```bash
+npm run check
+```
 
 ## Quick jsDelivr CDN Import (`anime-rain-cinema` + `huygens-pendulum`)
 ```html

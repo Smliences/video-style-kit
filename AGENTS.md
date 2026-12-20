@@ -26,9 +26,8 @@ Zero-build pure ES Module asset library for code-to-video production (Canvas 2D 
 
 Never treat exit code 0 or `t = 0` alone as proof. Before finalizing any code change:
 
-1. **Syntax check**: Run `node --check` on every added or modified `.js` file.
-2. **Style isolation check**: Verify no `styles/<A>/` file imports from `../<B>/`.
-3. **Real browser visual check**: Render a minimal local HTTP demo in headless Chrome and visually inspect the screenshots:
+1. **Automated repo check**: Run `npm run check` (verifies `node --check` syntax, broken relative imports, cross-style isolation, unused imports, and all `styles/*/index.js` barrel exports).
+2. **Real browser visual check**: Render a minimal local HTTP demo in headless Chrome and visually inspect the screenshots:
    - Verify **zero console/module errors**.
    - When refactoring/extracting from an existing episode, verify visual parity against the original frames (pixel hash / PSNR).
    - When touching full-frame FX or layout, verify both **16:9 (`1920x1080`)** and **9:16 (`1080x1920`)** renders.
