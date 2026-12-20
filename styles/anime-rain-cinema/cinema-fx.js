@@ -5,7 +5,7 @@
  * Zero implicit globals: dimensions are read from fr.W / fr.H and procedural
  * grain/glint assets are lazily cached per context/width.
  */
-import { mulberry32, lerp, getCachedPattern } from '../../core/math.js';
+import { mulberry32, lerp, wrap, getCachedPattern } from '../../core/math.js';
 import { rgba, drawSoftEllipseGlow } from '../../core/canvas-dsl.js';
 import { applyRainCinemaFinish, createRainNightAssets } from './rain-night-city.js';
 
@@ -126,7 +126,10 @@ export function drawCinemaStreetLamp(fr, lx, topY, groundY, scale = 1, t = 0) {
   x.restore();
 }
 
-// Subtle living midnight city windows (gentle late-night lamp & TV-blue breathing glow)
+/**
+ * Subtle living midnight city windows (gentle late-night lamp & TV-blue breathing glow).
+ * Coordinates align with the 1920x1080 rain-night-city reference backdrop.
+ */
 export function drawLivingCityWindows(fr, t, camX = 0, { alpha = 0.55 } = {}) {
   const x = fr.x;
   const ox = -camX * 0.22;
@@ -148,7 +151,10 @@ export function drawLivingCityWindows(fr, t, camX = 0, { alpha = 0.55 } = {}) {
   x.restore();
 }
 
-// Layered nocturnal rain-cloud strata softly backlit by city light pollution
+/**
+ * Layered nocturnal rain-cloud strata softly backlit by city light pollution.
+ * Cloud bank positions align with the 1920x1080 reference sky horizon and wrap horizontally.
+ */
 export function drawNocturnalRainClouds(fr, t, camX = 0, { alpha = 0.55 } = {}) {
   const x = fr.x;
   const drift = t * 7.5 - camX * 0.08;
@@ -163,7 +169,7 @@ export function drawNocturnalRainClouds(fr, t, camX = 0, { alpha = 0.55 } = {}) 
   ];
   for (let i = 0; i < banks.length; i++) {
     const b = banks[i];
-    const bx = ((b.cx + drift * (0.6 + (i % 2) * 0.4)) % (fr.W + 700)) - 350;
+    const bx = wrap(b.cx + drift * (0.6 + (i % 2) * 0.4), fr.W + 700) - 350;
     drawSoftEllipseGlow(x, bx, b.cy, b.rx, b.ry, b.col, b.a * alpha, { midStop: 0.52, composite: 'screen' });
   }
   // Subtle warm/cool city-glow underbelly skimming the lower cloud edge
@@ -172,7 +178,10 @@ export function drawNocturnalRainClouds(fr, t, camX = 0, { alpha = 0.55 } = {}) 
   x.restore();
 }
 
-// Tactile rainy-night street details: wet storm-drain grates, subtle road lane dashes, & damp fallen leaves
+/**
+ * Tactile rainy-night street details: wet storm-drain grates, subtle road lane dashes, & damp fallen leaves.
+ * Curb & gutter geometry aligns with the 1920x1080 rain-night-city reference horizon (`yCurb = 674`).
+ */
 export function drawTactileStreetDetails(fr, t, camX = 0, { yCurb = 674, alpha = 0.78 } = {}) {
   const ox = -camX * 0.48;
   // Wet iron storm-drain grates embedded along the curb gutter with glistening bars
@@ -242,11 +251,12 @@ export function drawRoadsideRainSpray(fr, yCurb, t, { alpha = 0.72, warmX = 480 
   x.fillRect(0, yCurb - 34, fr.W, 60);
 
   // 36 flickering micro bounce-crowns popping off the wet asphalt
+  const spraySpan = Math.max(1, fr.W - 80);
   for (let i = 0; i < 36; i++) {
     const cyc = (t * (2.8 + (i % 5) * 0.45) + i * 0.173) % 1;
     if (cyc > 0.38) continue;
     const p = cyc / 0.38;
-    const px = 40 + ((i * 197 + Math.floor(t * 2) * 53) % (fr.W - 80));
+    const px = 40 + wrap(i * 197 + Math.floor(t * 2) * 53, spraySpan);
     const py = yCurb - 6 + ((i * 29) % 58);
     const nearWarm = Math.abs(px - warmX) < 320;
     const col = nearWarm ? '#FFEAB8' : '#C8E8FF';
@@ -261,9 +271,11 @@ export function drawRoadsideRainSpray(fr, yCurb, t, { alpha = 0.72, warmX = 480 
     x.stroke();
   }
   // Soft foreground wet-tarmac raindrop ripple echoes near lower frame
+  const rippleSpan = Math.max(1, fr.W - 360);
+  const ripplePad = fr.W > 360 ? 180 : 0;
   for (let ri = 0; ri < 6; ri++) {
     const cyc = (t * (1.15 + (ri % 3) * 0.25) + ri * 0.31) % 1;
-    const rx = 180 + ((ri * 293) % (fr.W - 360));
+    const rx = ripplePad + wrap(ri * 293, rippleSpan);
     const ry = yCurb + 135 + ((ri * 47) % 120);
     const rad = 12 + cyc * 64;
     x.strokeStyle = rgba(Math.abs(rx - warmX) < 360 ? '#FCE4A6' : '#A4DCFA', (1 - cyc) * 0.22 * alpha);
@@ -310,7 +322,7 @@ export function drawResonanceDustMotes(fr, cx, cy, t, { spreadX = 460, spreadY =
     const h2 = ((i * 41 + 37) % 100) / 100;
     const mx = cx + (h1 - 0.5) * 2 * spreadX + Math.sin(t * (0.6 + h2 * 0.6) + i) * 26;
     const my = cy + (h2 - 0.5) * 2 * spreadY - ((t * (10 + h1 * 14) + i * 23) % 90) + 45;
-    const tw = 0.35 + 0.65 * Math.sin(t * (1.8 + h1 * 2.4) + i * 1.7);
+    const tw = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * (1.8 + h1 * 2.4) + i * 1.7));
     const col = i % 2 === 0 ? '#FCE4A6' : '#9AD9FA';
     fr.circle(mx, my, 1.4 + (i % 3) * 0.9, { fill: col, a: tw * 0.58 * alpha });
   }
@@ -488,35 +500,44 @@ export function applyCinemaPostGrade(fr, t, {
     x.restore();
   }
 
-  // Mood-driven color grading pass (neutral balanced rain-night by default)
+  // Mood-driven color grading pass (supports smooth simultaneous cold/warm cross-fades)
+  const neutralWeight = Math.max(0, 1 - Math.max(cold, warm));
   x.save();
   x.globalCompositeOperation = 'soft-light';
-  const grade = x.createLinearGradient(0, 0, fr.W, fr.H);
-  if (cold > 0.05) {
-    grade.addColorStop(0, rgba('#4A86C8', 0.14 * cold + 0.04));
-    grade.addColorStop(0.5, rgba('#152E52', 0.22 * cold + 0.04));
-    grade.addColorStop(1, rgba('#2A6EA6', 0.20 * cold + 0.06));
-  } else if (warm > 0.05) {
-    grade.addColorStop(0, rgba('#FFCE70', 0.22 * warm + 0.06));
-    grade.addColorStop(0.52, rgba('#F6B856', 0.12 * warm + 0.03));
-    grade.addColorStop(1, rgba('#5A8EC4', 0.07));
-  } else {
-    grade.addColorStop(0, 'rgba(251, 212, 124, 0.085)');
-    grade.addColorStop(0.5, 'rgba(30, 56, 88, 0.045)');
-    grade.addColorStop(1, 'rgba(72, 148, 206, 0.09)');
+  if (neutralWeight > 0.01) {
+    const grade = x.createLinearGradient(0, 0, fr.W, fr.H);
+    grade.addColorStop(0, rgba('#FBD47C', 0.085 * neutralWeight));
+    grade.addColorStop(0.5, rgba('#1E3858', 0.045 * neutralWeight));
+    grade.addColorStop(1, rgba('#4894CE', 0.09 * neutralWeight));
+    x.fillStyle = grade;
+    x.fillRect(0, 0, fr.W, fr.H);
   }
-  x.fillStyle = grade;
-  x.fillRect(0, 0, fr.W, fr.H);
+  if (cold > 0.01) {
+    const cGrade = x.createLinearGradient(0, 0, fr.W, fr.H);
+    cGrade.addColorStop(0, rgba('#4A86C8', (0.14 * cold + 0.04) * cold));
+    cGrade.addColorStop(0.5, rgba('#152E52', (0.22 * cold + 0.04) * cold));
+    cGrade.addColorStop(1, rgba('#2A6EA6', (0.20 * cold + 0.06) * cold));
+    x.fillStyle = cGrade;
+    x.fillRect(0, 0, fr.W, fr.H);
+  }
+  if (warm > 0.01) {
+    const wGrade = x.createLinearGradient(0, 0, fr.W, fr.H);
+    wGrade.addColorStop(0, rgba('#FFCE70', (0.22 * warm + 0.06) * warm));
+    wGrade.addColorStop(0.52, rgba('#F6B856', (0.12 * warm + 0.03) * warm));
+    wGrade.addColorStop(1, rgba('#5A8EC4', 0.07 * warm));
+    x.fillStyle = wGrade;
+    x.fillRect(0, 0, fr.W, fr.H);
+  }
   x.restore();
 
   // Subtle cool shadow compression vs. warm golden atmospheric bloom
-  if (cold > 0.05) {
+  if (cold > 0.01) {
     x.save();
     x.fillStyle = rgba('#0B1E3B', 0.14 * cold);
     x.fillRect(0, 0, fr.W, fr.H);
     x.restore();
   }
-  if (warm > 0.05) {
+  if (warm > 0.01) {
     drawSoftEllipseGlow(x, fr.W * 0.50, fr.H * 0.48, fr.W * (780 / 1920), fr.H * (420 / 1080), '#FBD47C', 0.11 * warm, { midStop: 0.45 });
   }
 
@@ -572,9 +593,11 @@ export function drawRippledWetAsphalt(fr, yTop, yBot, t, {
   x.restore();
 
   // Active puddle raindrop rings on pavement
+  const puddleSpan = Math.max(1, fr.W - 280);
+  const puddlePad = fr.W > 280 ? 140 : 0;
   for (let i = 0; i < 9; i++) {
     const cyc = (t * (0.9 + (i % 3) * 0.28) + i * 0.27) % 1;
-    const px = 140 + ((i * 217) % (fr.W - 280));
+    const px = puddlePad + wrap(i * 217, puddleSpan);
     const py = lerp(yTop + 26, yBot - 35, ((i * 37) % 10) / 10);
     const rx = 8 + cyc * 46;
     const ry = rx * 0.22;

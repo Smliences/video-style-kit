@@ -1,6 +1,6 @@
 {
   "name": "video-style-kit",
-  "version": "3.5.2",
+  "version": "3.6.0",
   "type": "module",
   "description": "Multi-style Canvas 2D / Three.js / HTML code-to-video asset library organized as core/ + styles/<style-name>/.",
   "scripts": {

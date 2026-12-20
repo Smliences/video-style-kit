@@ -1,10 +1,10 @@
-# video-style-kit (v3.5.2)
+# video-style-kit (v3.6.0)
 
 Multi-style Canvas 2D / Three.js / HTML code-to-video asset library. Shared primitives live in `core/`, and every visual style is cleanly isolated under `styles/<style-name>/`.
 
 ## Architecture
 - `core/` — Cross-style shared utilities:
-  - `math.js` (`mulberry32`, `clamp`, `lerp`, `smooth`, `seg`, `clampByte`, `getCachedPattern`)
+  - `math.js` (`mulberry32`, `clamp`, `lerp`, `wrap`, `smooth`, `seg`, `prog`, `clampByte`, `easeOutCubic`, `easeInOutCubic`, `easeOutQuint`, `easeOutBack`, `easeInOutSine`, `getCachedPattern`)
   - `canvas-dsl.js` (`createFrameDSL`, `rng`, `rgba`, `mix`, `E`, `ss`, `fade`, `drawSoftEllipseGlow`)
   - `stage-fx.js` (legacy global IIFE for classic `<script>` scenes: palette blend, grain, vignette)
   - `cinema-player.js` (`drawCinemaSubtitles`, `videoToWallTime`, `createBgmSyncController`, `playNoiseFoley`, `playPlink`)
@@ -13,23 +13,26 @@ Multi-style Canvas 2D / Three.js / HTML code-to-video asset library. Shared prim
 - `styles/anime-rain-cinema/` — Makoto Shinkai-Style Rainy Night Anime Cinema Pack (v3.5.1):
   - `index.js` (unified barrel export for the full style pack)
   - `rain-night-city.js` (`createRainNightAssets`, `drawNightCity`, `drawStreetLamp` [lightweight lamp], `drawBusShelter`, `drawFgPedestrian`, `drawRainLayers`, `drawForegroundBokeh`, `applyRainCinemaFinish`)
-  - `cinema-fx.js` (`drawCinemaStreetLamp` [hero lamp with dynamic wet-asphalt reflection column], `drawVolumetricLampCone`, `drawLivingCityWindows`, `drawNocturnalRainClouds`, `drawTactileStreetDetails`, `drawDriftingRainSheets`, `drawRoadsideRainSpray`, `drawOpticalBokehHighlights`, `drawResonanceDustMotes`, `drawGroundMist`, `drawLensRaindrops`, `applyCinemaPostGrade` [supports `coldAmount`, `warmAmount`, `backlitRain`], `drawRippledWetAsphalt`, `drawUmbrellaRainSplashes`, `drawShelterRoofSplashes`)
+  - `cinema-fx.js` (`DEFAULT_LENS_DROPS`, `drawCinemaStreetLamp` [hero lamp with dynamic wet-asphalt reflection column], `drawVolumetricLampCone`, `drawLivingCityWindows`, `drawNocturnalRainClouds`, `drawTactileStreetDetails`, `drawDriftingRainSheets`, `drawRoadsideRainSpray`, `drawOpticalBokehHighlights`, `drawResonanceDustMotes`, `drawGroundMist`, `drawLensRaindrops`, `applyCinemaPostGrade` [supports `coldAmount`, `warmAmount`, `backlitRain`], `drawRippledWetAsphalt`, `drawUmbrellaRainSplashes`, `drawShelterRoofSplashes`)
   - `street-world.js` (`drawMidgroundStreetLife`, `drawForegroundFraming`, `drawBreathMist`, `drawWetCrosswalkStripes`, `drawCrosswalkSignal`)
   - `rain-actors.js` (`drawUmbrellaWalker`, `drawSharedUmbrellaCouple`, `drawSeatedWaitingPerson`, `drawSingleLegAndShoe`, `drawBipedalCloseUp`, `drawSingleBlurredPedestrian`, `drawBlurredPassersby`, `drawBlurredPassingLegs`)
 - `styles/science-macro/` — Anatomical Macro & Physics Visualizers:
   - `index.js` (unified barrel export)
   - `feather-wing.js` (`drawAnatomicalFeather`, `drawAnatomicalGoldenWing`, `drawWingToPaperMorph`)
   - `huygens-pendulum.js` (`drawHuygensPendulums`, `drawHeadFrequencyOrb`, `drawOrbHarmonyArc` — 1665 Huygens coupled dual-pendulum beam & resonance visualizers)
-- `styles/night-desk-3d/` — Cinema-Grade Three.js Warm-Night Study Desk (v3.3):
+- `styles/night-desk-3d/` — Cinema-Grade Three.js Warm-Night Study Desk (v3.6):
   - `index.js` (unified barrel export)
-  - `desk-scene.js` (`createProceduralWoodTexture`, `createProceduralPaperTexture`, `createSoftDotTexture`, `createStarrySkyTexture`, `createMoonTexture`, `createNightDeskScene`)
+  - `desk-scene.js` (`createProceduralWoodTexture`, `createProceduralPaperTexture`, `createSoftDotTexture`, `createStarrySkyTexture`, `createMoonTexture`, `createNightDeskScene` [returns `dispose()` for WebGL cleanup])
   - `origami-paper.js` (`createOrigamiRig`)
 - `styles/night-desk/` — 3/4 High-Angle 2D Night Desk Illustration Style:
   - `index.js` (unified barrel export for `env.js` + `props/`)
-  - `env.js`, `props/` (`index.js`, `lamp.js`, `mug.js`, `books.js`, `plant.js`, `pencil.js`, `paper.js`, `hand.js`), `scenes/` (`opening.html`, `opening.cdn.html`, `standalone.html`)
+  - `env.js` (`DESK_THEMES`, `createDeskTextures`, `drawFeatheredShadow`, `drawTableReflection`, `drawRoomWall`, `drawWalnutDesk`, `drawTyndallCone`, `drawPerimeterVignette`, `drawFilmGrain`)
+  - `props/` (`drawBookStack`, `drawSilhouetteHand`, `getLampLightAnchor`, `drawDeskLamp`, `drawCeramicMug`, `drawOrigamiPaper`, `drawHexPencil`, `drawTerracottaPlant`)
+  - `scenes/` (`opening.html`, `opening.cdn.html`, `standalone.html`)
 - `styles/silhouette-puppet/` — Cold-Fog Silhouette Puppet, 2D IK & Rim-Lit Actors:
   - `index.js` (ESM barrel export for `rimlit-actor.js`)
-  - `STYLE.md`, `rimlit-actor.js`, `puppet.js` (legacy global IIFE for classic `<script>` scenes), `scenes/` (`puppet_studio.html`, `paper_wings_v1.html`)
+  - `rimlit-actor.js` (`drawOverheadHand`, `drawPaperPlane2D`, `drawRimLitCharacter`, `drawAnimatedFoldToPlane2D`)
+  - `STYLE.md`, `puppet.js` (legacy global IIFE for classic `<script>` scenes), `scenes/` (`puppet_studio.html`, `paper_wings_v1.html` — legacy demos)
 
 ## Repository Verification
 ```bash

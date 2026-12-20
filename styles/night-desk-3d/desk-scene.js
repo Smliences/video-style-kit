@@ -558,11 +558,39 @@ export function createNightDeskScene(THREE, canvas, { width = 1280, height = 720
     }
   }
 
+  function dispose() {
+    const texKeys = ['map', 'bumpMap', 'roughnessMap', 'metalnessMap', 'alphaMap', 'emissiveMap', 'normalMap'];
+    const disposedGeo = new Set();
+    const disposedMat = new Set();
+    const disposedTex = new Set();
+    scene.traverse((obj) => {
+      if (obj.geometry && !disposedGeo.has(obj.geometry)) {
+        disposedGeo.add(obj.geometry);
+        obj.geometry.dispose();
+      }
+      if (obj.material) {
+        const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+        for (const m of mats) {
+          if (!m || disposedMat.has(m)) continue;
+          disposedMat.add(m);
+          for (const k of texKeys) {
+            if (m[k] && typeof m[k].dispose === 'function' && !disposedTex.has(m[k])) {
+              disposedTex.add(m[k]);
+              m[k].dispose();
+            }
+          }
+          if (typeof m.dispose === 'function') m.dispose();
+        }
+      }
+    });
+    if (renderer && typeof renderer.dispose === 'function') renderer.dispose();
+  }
+
   return {
     renderer, scene, camera,
     amb, hemi, lampSpot, lampFill, moonLight, heroSpot, flightLight,
     dustPoints, dustMat, dustBasePos,
     mugGroup, booksGroup, plantGroup, penGroup, lampGroup, desk, moon,
-    projectTo2D, drawDeskAtmosphere2D
+    projectTo2D, drawDeskAtmosphere2D, dispose
   };
 }

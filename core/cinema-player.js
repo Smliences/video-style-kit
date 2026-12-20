@@ -3,21 +3,21 @@
  * Kinetic "一句一镜" cinema subtitles, variable-speed slow-mo BGM wall-clock sync,
  * and procedural Web Audio foley helpers.
  */
-// Shared math & easing helpers (compatible with core/math.js)
-export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-export const lerp = (a, b, t) => a + (b - a) * t;
-export const prog = (t, a, b) => clamp((t - a) / Math.max(0.0001, b - a), 0, 1);
-export const easeOutCubic = t => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
-export const easeInOutCubic = t => { t = clamp(t, 0, 1); return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
-export const easeOutQuint = t => 1 - Math.pow(1 - clamp(t, 0, 1), 5);
-export const easeOutBack = t => { const c1 = 1.70158, c3 = c1 + 1; const x = clamp(t, 0, 1); return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
-export const easeInOutSine = t => -(Math.cos(Math.PI * clamp(t, 0, 1)) - 1) / 2;
+import {
+  clamp, lerp, prog,
+  easeOutCubic, easeInOutCubic, easeOutQuint, easeOutBack, easeInOutSine,
+} from './math.js';
+
+export {
+  clamp, lerp, prog,
+  easeOutCubic, easeInOutCubic, easeOutQuint, easeOutBack, easeInOutSine,
+};
 
 
 /**
  * Draw kinetic pop-in subtitles with highlight spans & soft velvet scrim on bright scenes.
  */
-export function drawCinemaSubtitles(ctx, t, subtitles, { width = 1280, height = 720, duration = 35.8, brightShotIds = [] } = {}) {
+export function drawCinemaSubtitles(ctx, t, subtitles, { width = 1280, height = 720, duration = Infinity, brightShotIds = [] } = {}) {
   const brightSet = new Set(brightShotIds);
   for (const c of subtitles) {
     if (t < c.s || t > c.e) continue;
@@ -34,6 +34,7 @@ export function drawCinemaSubtitles(ctx, t, subtitles, { width = 1280, height = 
     ctx.translate(c.x * width, c.y * height + yOff);
     ctx.scale(scale, scale);
     ctx.font = `700 ${c.size}px "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif`;
+    ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
 
     let totalW = 0;
@@ -81,6 +82,7 @@ export function drawCinemaSubtitles(ctx, t, subtitles, { width = 1280, height = 
 export function videoToWallTime(t, slowMoWindows = []) {
   let wt = t;
   for (const w of slowMoWindows) {
+    if (!w || !(w.scale > 0)) continue;
     const span = clamp(t - w.start, 0, Math.max(0, w.end - w.start));
     wt += span * (1 / w.scale - 1);
   }

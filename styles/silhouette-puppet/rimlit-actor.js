@@ -2,14 +2,10 @@
  * video-style-kit v3.1 — styles/silhouette-puppet/rimlit-actor.js
  * Warm lamp rim-lit silhouette character, overhead hand, 2D glowing-crease paper airplane, and 4-stage fold.
  */
-export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-export const lerp = (a, b, t) => a + (b - a) * t;
-export const prog = (t, a, b) => clamp((t - a) / Math.max(0.0001, b - a), 0, 1);
-export const easeOutCubic = t => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
-export const easeInOutCubic = t => { t = clamp(t, 0, 1); return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
-export const easeOutQuint = t => 1 - Math.pow(1 - clamp(t, 0, 1), 5);
-export const easeOutBack = t => { const c1 = 1.70158, c3 = c1 + 1; const x = clamp(t, 0, 1); return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
-export const easeInOutSine = t => -(Math.cos(Math.PI * clamp(t, 0, 1)) - 1) / 2;
+import {
+  clamp, lerp, prog,
+  easeOutCubic, easeInOutCubic, easeOutQuint, easeInOutSine,
+} from '../../core/math.js';
 
 
 export function drawOverheadHand(ctx, x, y, scale = 1, angle = 0, alpha = 1) {
@@ -274,7 +270,6 @@ export function drawAnimatedFoldToPlane2D(ctx, cx, cy, w, h, foldP, angle = -0.0
   const hw = w * 0.5;
   const hh = h * 0.5;
   const nose = [0, -hh];
-  const tailC = [0, hh];
   // Outer top corners fold inward during p1, then sides narrow sharply during p2
   const topEdgeX = lerp(hw, lerp(hw * 0.56, hw * 0.22, p2), p1);
   const topEdgeY = lerp(-hh, lerp(-hh * 0.22, -hh * 0.02, p2), p1);

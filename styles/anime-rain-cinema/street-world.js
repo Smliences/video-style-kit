@@ -74,7 +74,7 @@ export function drawMidgroundStreetLife(fr, t, camX, {
     for (let i = 0; i < 7; i++) {
       const bx = 220 + i * 240 + ox;
       const by = 166 + Math.sin(i * 0.9) * 18;
-      const tw = 0.45 + 0.55 * Math.sin(t * 2.4 + i * 1.7);
+      const tw = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(t * 2.4 + i * 1.7));
       fr.circle(bx, by, 2.2, { fill: '#D8EEFF', a: 0.42 * tw });
       if (i % 2 === 1) {
         const dp = (t * 0.65 + i * 0.31) % 1;
@@ -210,7 +210,7 @@ export function drawForegroundFraming(fr, t, { leftBranch = true, rightPost = fa
     }
     // Tiny glistening raindrop beads clinging to out-of-focus foreground leaf tips
     for (const [dx, dy, ph] of [[116, 130, 0.2], [178, 103, 1.5], [76, 106, 2.8]]) {
-      const tw = 0.45 + 0.55 * Math.sin(t * 2.2 + ph);
+      const tw = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(t * 2.2 + ph));
       fr.circle(dx + sway * 0.7, dy + sway * 0.25, 2.2, { fill: '#D8EEFF', a: 0.48 * tw });
     }
     x.restore();

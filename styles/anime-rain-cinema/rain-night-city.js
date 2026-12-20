@@ -10,7 +10,7 @@
  * - Out-of-focus large-aperture foreground blurred umbrella pedestrians
  * - 3-depth diagonal rain layers, foreground bokeh & procedural gouache paper grain finish
  */
-import { mulberry32, lerp } from '../../core/math.js';
+import { mulberry32, lerp, wrap, getCachedPattern } from '../../core/math.js';
 import { rgba } from '../../core/canvas-dsl.js';
 
 /**
@@ -408,7 +408,7 @@ export function drawRainLayers(fr, t, assets, a = 1) {
 export function drawForegroundBokeh(fr, t, assets, a = 1) {
   const W = fr.W;
   for (const b of assets.bokehFg) {
-    const bx = (b.x - t * b.sp + W * 2) % (W + 160) - 80;
+    const bx = wrap(b.x - t * b.sp, W + 160) - 80;
     const by = b.y + Math.sin(t * 0.9 + b.ph) * 14;
     fr.circle(bx, by, b.rad, { fill: b.col, a: b.a * a });
   }
@@ -429,7 +429,7 @@ export function applyRainCinemaFinish(
   if (assets.paperTex && paperAlpha > 0) {
     x.save();
     x.globalAlpha = paperAlpha;
-    const pat = x.createPattern(assets.paperTex, 'repeat');
+    const pat = getCachedPattern(x, assets.paperTex, 'repeat');
     if (pat) {
       x.fillStyle = pat;
       x.fillRect(0, 0, W, H);
@@ -438,7 +438,9 @@ export function applyRainCinemaFinish(
   }
 
   if (vignetteAlpha > 0) {
-    const vig = x.createRadialGradient(W / 2, H * 0.46, H * 0.46, W / 2, H * 0.46, W * 0.75);
+    const innerR = Math.min(W, H) * 0.46;
+    const outerR = Math.hypot(W, H) * 0.55;
+    const vig = x.createRadialGradient(W / 2, H * 0.46, innerR, W / 2, H * 0.46, outerR);
     vig.addColorStop(0, 'rgba(10, 12, 18, 0)');
     vig.addColorStop(1, `rgba(6, 8, 14, ${vignetteAlpha})`);
     fr.rect(0, 0, W, H, { fill: vig });

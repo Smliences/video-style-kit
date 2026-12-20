@@ -3,15 +3,7 @@
  * Articulated 3D 7-crease dart origami airplane (8 clean non-overlapping triangles,
  * zero z-fighting, progressive glowing golden creases) + 12x14 aerodynamic flex paper sheet.
  */
-// Shared math & easing helpers (compatible with core/math.js)
-export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-export const lerp = (a, b, t) => a + (b - a) * t;
-export const prog = (t, a, b) => clamp((t - a) / Math.max(0.0001, b - a), 0, 1);
-export const easeOutCubic = t => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
-export const easeInOutCubic = t => { t = clamp(t, 0, 1); return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
-export const easeOutQuint = t => 1 - Math.pow(1 - clamp(t, 0, 1), 5);
-export const easeOutBack = t => { const c1 = 1.70158, c3 = c1 + 1; const x = clamp(t, 0, 1); return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
-export const easeInOutSine = t => -(Math.cos(Math.PI * clamp(t, 0, 1)) - 1) / 2;
+import { clamp, prog, easeInOutCubic } from '../../core/math.js';
 
 
 function rotAroundAxis(p, a, b, theta) {

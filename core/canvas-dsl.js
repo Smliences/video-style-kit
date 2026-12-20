@@ -3,11 +3,11 @@
  * Lightweight, zero-dependency 2D Canvas cinema drawing DSL & color/easing helpers.
  * Preserves 100% visual fidelity for 2D anime/gouache cinema scenes (fr.g, fr.rect, fr.path, fr.circle, fr.ellipse, fr.line, fr.arc, fr.text).
  */
-import { mulberry32, clamp, lerp, seg, smooth } from './math.js';
+import { mulberry32, clamp, lerp, seg } from './math.js';
 
 export { mulberry32 as rng, clamp, lerp, seg };
 
-export const ss = (t, a, b) => smooth(seg(t, a, b));
+export const ss = (t, a, b) => seg(t, a, b);
 
 export const E = {
   in2: (x) => x * x,
