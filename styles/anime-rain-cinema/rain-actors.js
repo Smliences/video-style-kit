@@ -4,11 +4,10 @@
  * seated bus-shelter figure, low-angle bipedal stride close-ups, and
  * depth-of-field blurred crowd passersby.
  */
-import { clamp, lerp, seg } from '../../core/math.js';
-import { rgba, E, ss, drawSoftEllipseGlow } from '../../core/canvas-dsl.js';
+import { lerp } from '../../core/math.js';
+import { rgba, drawSoftEllipseGlow } from '../../core/canvas-dsl.js';
 import { drawUmbrellaRainSplashes } from './cinema-fx.js';
 import { drawBreathMist } from './street-world.js';
-import { drawHeadFrequencyOrb, drawOrbHarmonyArc } from '../science-macro/huygens-pendulum.js';
 
 export function drawSingleBlurredPedestrian(fr, px, groundY, {
   scale = 1, dir = 1, phase = 0, alpha = 0.28, rimCol = '#7FA8CE', isFg = false,
@@ -545,19 +544,5 @@ export function drawSharedUmbrellaCouple(fr, cx, groundY, {
       // P1: Raindrop splashes & drips on shared umbrella
       drawUmbrellaRainSplashes(fr, 148, t, '#FFF4C8');
     });
-
-    // Resynchronized overhead mini-pendulums swinging in exact parallel unison above the shared umbrella
-    {
-      const angSync = (tt) => Math.sin(tt * 2.8) * 0.56;
-      const pL = drawHeadFrequencyOrb(fr, -54, -456, angSync, t, {
-        color: '#FBD47C', coreColor: '#FFF9E6', scale: 0.94, alpha: 0.96 * alpha, rodLen: 40,
-      });
-      const pR = drawHeadFrequencyOrb(fr, 54, -456, angSync, t, {
-        color: '#7BC8F2', coreColor: '#EBF8FF', scale: 0.94, alpha: 0.96 * alpha, rodLen: 40,
-      });
-      drawOrbHarmonyArc(fr, pL, pR, t, { syncMix: 1.0, scale: 1.00, alpha: 0.88 * alpha });
-    }
   });
 }
-
-// Helper for subtle handheld camera breath (safe inside camS >= 1.02)

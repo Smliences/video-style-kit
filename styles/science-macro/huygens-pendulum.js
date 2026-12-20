@@ -5,8 +5,8 @@
  * frequency orbs and harmony arc connectors.
  * Completely isolated from any specific background style (depends only on core/).
  */
-import { clamp, lerp, seg } from '../../core/math.js';
-import { rgba, E, ss, drawSoftEllipseGlow } from '../../core/canvas-dsl.js';
+import { lerp } from '../../core/math.js';
+import { rgba, drawSoftEllipseGlow } from '../../core/canvas-dsl.js';
 
 export function drawHuygensPendulums(fr, cx, topY, t, {
   connected = true,
@@ -203,7 +203,7 @@ export function drawHeadFrequencyOrb(fr, cx, pivotY, angFn, t, {
   fr.circle(cx, pivotY, 3.0 * s, { fill: color, a: 0.90 * alpha, glow: 8, glowColor: color, glowA: 0.55 * alpha });
 
   // Soft dark contrast halo + feathered luminous aura so swinging bob pops cleanly over windows
-  drawSoftEllipseGlow(x, bx, by, 38 * s, 38 * s, '#070D19', 0.34 * alpha, { midStop: 0.50 });
+  drawSoftEllipseGlow(x, bx, by, 38 * s, 38 * s, '#070D19', 0.34 * alpha, { midStop: 0.50, composite: 'source-over' });
   drawSoftEllipseGlow(x, bx, by, 42 * s, 42 * s, color, 0.44 * alpha, { midStop: 0.42 });
 
   // Sculptural glowing glass pendulum bob + specular highlight
@@ -255,5 +255,3 @@ export function drawOrbHarmonyArc(fr, p1, p2, t, { syncMix = 1, scale = 1, alpha
     drawSoftEllipseGlow(x, midX, midY, 28 * s, 9 * s, '#FFF4D0', 0.36 * a * pulse, { midStop: 0.45 });
   }
 }
-
-// Subtle rainy-night breath mist curling upward from paused/waiting characters

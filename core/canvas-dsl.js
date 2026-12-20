@@ -214,5 +214,3 @@ export function drawSoftEllipseGlow(x, cx, cy, rx, ry, color, alpha, { midStop =
   x.fill();
   x.restore();
 }
-
-// Cinema-grade streetlamp with wet metallic edge & feathered wet-asphalt reflection (no hard ovals)

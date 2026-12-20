@@ -1,4 +1,4 @@
-# video-style-kit (v3.5)
+# video-style-kit (v3.5.1)
 
 Multi-style Canvas 2D / Three.js / HTML code-to-video asset library. Shared primitives live in `core/`, and every visual style is cleanly isolated under `styles/<style-name>/`.
 
@@ -10,10 +10,10 @@ Multi-style Canvas 2D / Three.js / HTML code-to-video asset library. Shared prim
   - `cinema-player.js` (`drawCinemaSubtitles`, `videoToWallTime`, `createBgmSyncController`, `playNoiseFoley`, `playPlink`)
   - `hud-overlay.css` (fixed top badge, watermark, auto-highlighted subtitles)
   - `beat_timeline.json` (beat & SFX timeline template)
-- `styles/anime-rain-cinema/` — Makoto Shinkai-Style Rainy Night Anime Cinema Pack (v3.5):
+- `styles/anime-rain-cinema/` — Makoto Shinkai-Style Rainy Night Anime Cinema Pack (v3.5.1):
   - `index.js` (unified barrel export for the full style pack)
-  - `rain-night-city.js` (`createRainNightAssets`, `drawNightCity`, `drawStreetLamp`, `drawBusShelter`, `drawFgPedestrian`, `drawRainLayers`, `drawForegroundBokeh`, `applyRainCinemaFinish`)
-  - `cinema-fx.js` (`drawCinemaStreetLamp`, `drawVolumetricLampCone`, `drawLivingCityWindows`, `drawNocturnalRainClouds`, `drawTactileStreetDetails`, `drawDriftingRainSheets`, `drawRoadsideRainSpray`, `drawOpticalBokehHighlights`, `drawResonanceDustMotes`, `drawGroundMist`, `drawLensRaindrops`, `applyCinemaPostGrade`, `drawRippledWetAsphalt`, `drawUmbrellaRainSplashes`, `drawShelterRoofSplashes`)
+  - `rain-night-city.js` (`createRainNightAssets`, `drawNightCity`, `drawStreetLamp` [lightweight lamp], `drawBusShelter`, `drawFgPedestrian`, `drawRainLayers`, `drawForegroundBokeh`, `applyRainCinemaFinish`)
+  - `cinema-fx.js` (`drawCinemaStreetLamp` [hero lamp with dynamic wet-asphalt reflection column], `drawVolumetricLampCone`, `drawLivingCityWindows`, `drawNocturnalRainClouds`, `drawTactileStreetDetails`, `drawDriftingRainSheets`, `drawRoadsideRainSpray`, `drawOpticalBokehHighlights`, `drawResonanceDustMotes`, `drawGroundMist`, `drawLensRaindrops`, `applyCinemaPostGrade` [supports `coldAmount`, `warmAmount`, `backlitRain`], `drawRippledWetAsphalt`, `drawUmbrellaRainSplashes`, `drawShelterRoofSplashes`)
   - `street-world.js` (`drawMidgroundStreetLife`, `drawForegroundFraming`, `drawBreathMist`, `drawWetCrosswalkStripes`, `drawCrosswalkSignal`)
   - `rain-actors.js` (`drawUmbrellaWalker`, `drawSharedUmbrellaCouple`, `drawSeatedWaitingPerson`, `drawSingleLegAndShoe`, `drawBipedalCloseUp`, `drawSingleBlurredPedestrian`, `drawBlurredPassersby`, `drawBlurredPassingLegs`)
 - `styles/science-macro/` — Anatomical Macro & Physics Visualizers:

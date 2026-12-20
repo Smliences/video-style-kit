@@ -5,8 +5,8 @@
  * Zero implicit globals: dimensions are read from fr.W / fr.H and procedural
  * grain/glint assets are lazily cached per context/width.
  */
-import { mulberry32, clamp, lerp, seg, getCachedPattern } from '../../core/math.js';
-import { rgba, E, ss, drawSoftEllipseGlow } from '../../core/canvas-dsl.js';
+import { mulberry32, lerp, getCachedPattern } from '../../core/math.js';
+import { rgba, drawSoftEllipseGlow } from '../../core/canvas-dsl.js';
 import { applyRainCinemaFinish, createRainNightAssets } from './rain-night-city.js';
 
 const _defaultRainAssets = new Map();
@@ -43,24 +43,28 @@ function getFilmGrainPattern(ctx) {
   return getCachedPattern(ctx, _grainCanvas, 'repeat');
 }
 
+// Normalized lens raindrop presets (rx/ry are 0..1 ratios of fr.W/fr.H so both 16:9 and 9:16 stay in-frame)
 export const DEFAULT_LENS_DROPS = [
-  { x: 118, y: 145, r: 16, speed: 12, ph: 0.1 },
-  { x: 1795, y: 190, r: 19, speed: 15, ph: 0.45 },
-  { x: 162, y: 740, r: 13, speed: 9, ph: 0.72 },
-  { x: 1742, y: 690, r: 14, speed: 11, ph: 0.28 },
-  { x: 1848, y: 420, r: 10, speed: 17, ph: 0.85 },
+  { rx: 118 / 1920, ry: 145 / 1080, r: 16, speed: 12, ph: 0.1 },
+  { rx: 1795 / 1920, ry: 190 / 1080, r: 19, speed: 15, ph: 0.45 },
+  { rx: 162 / 1920, ry: 740 / 1080, r: 13, speed: 9, ph: 0.72 },
+  { rx: 1742 / 1920, ry: 690 / 1080, r: 14, speed: 11, ph: 0.28 },
+  { rx: 1848 / 1920, ry: 420 / 1080, r: 10, speed: 17, ph: 0.85 },
 ];
 
 const _wetGlintCache = new Map();
-function getWetGlints(width = 1920) {
-  let arr = _wetGlintCache.get(width);
+function getWetGlints(width = 1920, height = 1080) {
+  const key = `${width}x${height}`;
+  let arr = _wetGlintCache.get(key);
   if (!arr) {
     const rand = mulberry32(2026);
+    const yStart = height * (675 / 1080);
+    const ySpan = height * (355 / 1080);
     arr = [];
     for (let i = 0; i < 42; i++) {
       arr.push({
         x: rand() * width,
-        y: 675 + rand() * 355,
+        y: yStart + rand() * ySpan,
         w: 18 + rand() * 58,
         h: 2.2 + rand() * 3.8,
         ph: rand() * Math.PI * 2,
@@ -68,7 +72,7 @@ function getWetGlints(width = 1920) {
         warm: rand() < 0.55,
       });
     }
-    _wetGlintCache.set(width, arr);
+    _wetGlintCache.set(key, arr);
   }
   return arr;
 }
@@ -271,21 +275,21 @@ export function drawRoadsideRainSpray(fr, yCurb, t, { alpha = 0.72, warmX = 480 
   x.restore();
 }
 
-// Optical lens "soap-bubble" bokeh rings (bright rim + translucent core)
+// Optical lens "soap-bubble" bokeh rings (bright rim + translucent core; aspect-ratio adaptive)
 export function drawOpticalBokehHighlights(fr, t, alpha = 0.42) {
   const x = fr.x;
   const orbs = [
-    [135, 195, 28, '#FBD47C', 0.10], [310, 415, 22, '#7BC8F2', 0.40],
-    [1640, 215, 32, '#FBD47C', 0.70], [1785, 455, 24, '#8BD3F7', 0.20],
-    [1280, 155, 18, '#FFE3A8', 0.55], [640, 170, 20, '#7BC8F2', 0.85],
-    [1460, 445, 19, '#FFAE70', 0.33], [220, 470, 17, '#FCE4A6', 0.62],
+    [135 / 1920, 195 / 1080, 28, '#FBD47C', 0.10], [310 / 1920, 415 / 1080, 22, '#7BC8F2', 0.40],
+    [1640 / 1920, 215 / 1080, 32, '#FBD47C', 0.70], [1785 / 1920, 455 / 1080, 24, '#8BD3F7', 0.20],
+    [1280 / 1920, 155 / 1080, 18, '#FFE3A8', 0.55], [640 / 1920, 170 / 1080, 20, '#7BC8F2', 0.85],
+    [1460 / 1920, 445 / 1080, 19, '#FFAE70', 0.33], [220 / 1920, 470 / 1080, 17, '#FCE4A6', 0.62],
   ];
   x.save();
   x.globalCompositeOperation = 'lighter';
-  for (const [ox, oy, r, col, ph] of orbs) {
+  for (const [rx, ry, r, col, ph] of orbs) {
     const pulse = 0.78 + 0.22 * Math.sin(t * 1.5 + ph * 6.28);
-    const dx = ox + Math.sin(t * 0.35 + ph * 4) * 10;
-    const dy = oy + Math.cos(t * 0.30 + ph * 5) * 7;
+    const dx = fr.W * rx + Math.sin(t * 0.35 + ph * 4) * 10;
+    const dy = fr.H * ry + Math.cos(t * 0.30 + ph * 5) * 7;
     const g = x.createRadialGradient(dx, dy, r * 0.15, dx, dy, r);
     g.addColorStop(0, rgba(col, 0.025 * alpha * pulse));
     g.addColorStop(0.76, rgba(col, 0.055 * alpha * pulse));
@@ -403,13 +407,15 @@ export function drawGroundMist(fr, yCenter, t, { warmX = 480, coolX = 1480, alph
   x.restore();
 }
 
-export function drawLensRaindrops(fr, t, alpha = 0.65) {
+export function drawLensRaindrops(fr, t, alpha = 0.65, drops = DEFAULT_LENS_DROPS) {
   const x = fr.x;
   x.save();
-  for (const d of DEFAULT_LENS_DROPS) {
-    const y = ((d.y + t * d.speed) % (fr.H + 80)) - 40;
+  for (const d of drops) {
+    const baseX = d.rx !== undefined ? d.rx * fr.W : d.x;
+    const baseY = d.ry !== undefined ? d.ry * fr.H : d.y;
+    const y = ((baseY + t * d.speed) % (fr.H + 80)) - 40;
     const wobble = Math.sin(t * 0.9 + d.ph * 8) * 3;
-    const dx = d.x + wobble;
+    const dx = baseX + wobble;
     // Soft out-of-focus water body
     const g = x.createRadialGradient(dx - d.r * 0.28, y - d.r * 0.28, d.r * 0.1, dx, y, d.r);
     g.addColorStop(0, rgba('#FFFFFF', 0.24 * alpha));
@@ -439,26 +445,30 @@ export function drawLensRaindrops(fr, t, alpha = 0.65) {
   x.restore();
 }
 
+/**
+ * Cinema-grade post-processing pass: optical bokeh, lens raindrops, optional
+ * backlit luminous rain streaks, mood color grading (driven by caller-supplied
+ * coldAmount / warmAmount in 0..1, neutral by default), vignette & 35mm grain.
+ */
 export function applyCinemaPostGrade(fr, t, {
   assets = null,
   paperAlpha = 0.20, vignetteAlpha = 0.46, bottomScrim = true,
   grainAlpha = 0.055, lensDrops = 0, opticalBokeh = 0.42,
+  coldAmount = 0, warmAmount = 0, backlitRain = true,
 } = {}) {
   if (opticalBokeh > 0.01) drawOpticalBokehHighlights(fr, t, opticalBokeh);
   if (lensDrops > 0.01) drawLensRaindrops(fr, t, lensDrops);
 
-  // True 4-Act Theatrical Color Script (Emotional lighting arc across the 39s film)
   const x = fr.x;
-  // Smooth emotional warmth curve: balanced Act 1 -> cold isolated Act 2 -> awakening Act 3 -> glowing warm reunion Act 4
-  const coldAct2 = ss(t, 8.6, 9.8) * (1 - ss(t, 22.0, 25.0));
-  const warmAct4 = ss(t, 25.2, 27.6) * (1 - ss(t, 35.8, 36.6));
+  const cold = Math.max(0, Math.min(1, coldAmount));
+  const warm = Math.max(0, Math.min(1, warmAmount));
 
-  // Backlit luminous rain streaks catching streetlamp & umbrella halos (silver-cyan in Act 2, warm honey-gold in Act 4)
-  if (t < 36.2) {
+  // Backlit luminous rain streaks catching streetlamp & umbrella halos
+  if (backlitRain) {
     x.save();
     x.globalCompositeOperation = 'lighter';
-    const streakCol = warmAct4 > 0.35 ? '#FFE6A8' : (coldAct2 > 0.35 ? '#A6DCFF' : '#DCEEFF');
-    const streakA = lerp(0.18, 0.28, Math.max(coldAct2, warmAct4));
+    const streakCol = warm > 0.35 ? '#FFE6A8' : (cold > 0.35 ? '#A6DCFF' : '#DCEEFF');
+    const streakA = lerp(0.18, 0.28, Math.max(cold, warm));
     for (let ri = 0; ri < 26; ri++) {
       const seed = (ri * 197.3) % 1;
       const spd = 1.65 + (ri % 5) * 0.28;
@@ -478,17 +488,17 @@ export function applyCinemaPostGrade(fr, t, {
     x.restore();
   }
 
-  // Act-driven color grading pass (distinct visual mood per Act)
+  // Mood-driven color grading pass (neutral balanced rain-night by default)
   x.save();
   x.globalCompositeOperation = 'soft-light';
   const grade = x.createLinearGradient(0, 0, fr.W, fr.H);
-  if (coldAct2 > 0.05) {
-    grade.addColorStop(0, rgba('#4A86C8', 0.14 * coldAct2 + 0.04));
-    grade.addColorStop(0.5, rgba('#152E52', 0.22 * coldAct2 + 0.04));
-    grade.addColorStop(1, rgba('#2A6EA6', 0.20 * coldAct2 + 0.06));
-  } else if (warmAct4 > 0.05) {
-    grade.addColorStop(0, rgba('#FFCE70', 0.22 * warmAct4 + 0.06));
-    grade.addColorStop(0.52, rgba('#F6B856', 0.12 * warmAct4 + 0.03));
+  if (cold > 0.05) {
+    grade.addColorStop(0, rgba('#4A86C8', 0.14 * cold + 0.04));
+    grade.addColorStop(0.5, rgba('#152E52', 0.22 * cold + 0.04));
+    grade.addColorStop(1, rgba('#2A6EA6', 0.20 * cold + 0.06));
+  } else if (warm > 0.05) {
+    grade.addColorStop(0, rgba('#FFCE70', 0.22 * warm + 0.06));
+    grade.addColorStop(0.52, rgba('#F6B856', 0.12 * warm + 0.03));
     grade.addColorStop(1, rgba('#5A8EC4', 0.07));
   } else {
     grade.addColorStop(0, 'rgba(251, 212, 124, 0.085)');
@@ -499,15 +509,15 @@ export function applyCinemaPostGrade(fr, t, {
   x.fillRect(0, 0, fr.W, fr.H);
   x.restore();
 
-  // Act 2 subtle cool shadow compression vs. Act 4 warm golden atmospheric bloom
-  if (coldAct2 > 0.05) {
+  // Subtle cool shadow compression vs. warm golden atmospheric bloom
+  if (cold > 0.05) {
     x.save();
-    x.fillStyle = rgba('#0B1E3B', 0.14 * coldAct2);
+    x.fillStyle = rgba('#0B1E3B', 0.14 * cold);
     x.fillRect(0, 0, fr.W, fr.H);
     x.restore();
   }
-  if (warmAct4 > 0.05) {
-    drawSoftEllipseGlow(x, fr.W * 0.50, fr.H * 0.48, 780, 420, '#FBD47C', 0.11 * warmAct4, { midStop: 0.45 });
+  if (warm > 0.05) {
+    drawSoftEllipseGlow(x, fr.W * 0.50, fr.H * 0.48, fr.W * (780 / 1920), fr.H * (420 / 1080), '#FBD47C', 0.11 * warm, { midStop: 0.45 });
   }
 
   applyRainCinemaFinish(fr, assets || getDefaultRainAssets(fr.W, fr.H), { paperAlpha, vignetteAlpha, bottomScrim });
@@ -553,7 +563,7 @@ export function drawRippledWetAsphalt(fr, yTop, yBot, t, {
   }
 
   // Micro specular glints across wet road
-  for (const g of getWetGlints(fr.W)) {
+  for (const g of getWetGlints(fr.W, fr.H)) {
     if (g.y < yTop || g.y > yBot) continue;
     const pulse = 0.5 + 0.5 * Math.sin(t * g.sp + g.ph);
     x.fillStyle = rgba(g.warm ? '#FFE7A8' : '#BCE8FF', 0.075 * pulse * alpha);

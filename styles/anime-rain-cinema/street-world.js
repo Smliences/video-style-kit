@@ -3,9 +3,11 @@
  * Rainy night urban street props: midground convenience store & traffic life,
  * foreground bokeh foliage/post framing, wet crosswalk stripes, animated
  * pedestrian traffic signal, and cold-night breath mist.
+ * Note: street-world horizon geometry aligns with rain-night-city.js (1920x1080
+ * reference canvas; for 9:16 vertical canvases, wrap in a scaled camera transform).
  */
-import { clamp, lerp, seg } from '../../core/math.js';
-import { rgba, E, ss, drawSoftEllipseGlow } from '../../core/canvas-dsl.js';
+import { lerp } from '../../core/math.js';
+import { rgba, drawSoftEllipseGlow } from '../../core/canvas-dsl.js';
 import {
   drawLivingCityWindows,
   drawNocturnalRainClouds,
