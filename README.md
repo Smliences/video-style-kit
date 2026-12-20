@@ -1,31 +1,41 @@
-# video-style-kit (v3.0)
+# video-style-kit (v3.5)
 
-Multi-style Canvas 2D / HTML code-to-video asset library. Shared primitives live in `core/`, and every visual style is completely isolated under `styles/<style-name>/`.
+Multi-style Canvas 2D / Three.js / HTML code-to-video asset library. Shared primitives live in `core/`, and every visual style is cleanly isolated under `styles/<style-name>/`.
 
 ## Architecture
 - `core/` — Cross-style shared utilities:
-  - `math.js` (`mulberry32`, `clamp`, `lerp`, `smooth`, `seg`, `getCachedPattern`)
+  - `math.js` (`mulberry32`, `clamp`, `lerp`, `smooth`, `seg`, `clampByte`, `getCachedPattern`)
+  - `canvas-dsl.js` (`createFrameDSL`, `rng`, `rgba`, `mix`, `E`, `ss`, `fade`, `drawSoftEllipseGlow`)
   - `stage-fx.js` (palette blend, grain, vignette)
+  - `cinema-player.js` (`drawCinemaSubtitles`, `videoToWallTime`, `createBgmSyncController`, `playNoiseFoley`, `playPlink`)
   - `hud-overlay.css` (fixed top badge, watermark, auto-highlighted subtitles)
   - `beat_timeline.json` (beat & SFX timeline template)
-- `styles/night-desk/` — 3/4 High-Angle Night Desk Illustration Style:
-  - `env.js` (room wall, night window, trapezoidal walnut desk, auto-tracked Tyndall cone + 140 micro-dust, 3 themes: `warmNight` / `coldMoon` / `dawn`)
-  - `props/` (`index.js`, `lamp.js`, `mug.js`, `books.js`, `plant.js`, `pencil.js`, `paper.js`, `hand.js`)
-  - `scenes/` (`opening.html`, `opening.cdn.html`, `standalone.html`)
-- `styles/silhouette-puppet/` — Cold-Fog Silhouette Puppet & 2D IK Style:
-  - `puppet.js`, `STYLE.md`, `scenes/puppet_studio.html`, `scenes/paper_wings_v1.html`
+- `styles/anime-rain-cinema/` — Makoto Shinkai-Style Rainy Night Anime Cinema Pack (v3.5):
+  - `index.js` (unified barrel export for the full style pack)
+  - `rain-night-city.js` (`createRainNightAssets`, `drawNightCity`, `drawStreetLamp`, `drawBusShelter`, `drawFgPedestrian`, `drawRainLayers`, `drawForegroundBokeh`, `applyRainCinemaFinish`)
+  - `cinema-fx.js` (`drawCinemaStreetLamp`, `drawVolumetricLampCone`, `drawLivingCityWindows`, `drawNocturnalRainClouds`, `drawTactileStreetDetails`, `drawDriftingRainSheets`, `drawRoadsideRainSpray`, `drawOpticalBokehHighlights`, `drawResonanceDustMotes`, `drawGroundMist`, `drawLensRaindrops`, `applyCinemaPostGrade`, `drawRippledWetAsphalt`, `drawUmbrellaRainSplashes`, `drawShelterRoofSplashes`)
+  - `street-world.js` (`drawMidgroundStreetLife`, `drawForegroundFraming`, `drawBreathMist`, `drawWetCrosswalkStripes`, `drawCrosswalkSignal`)
+  - `rain-actors.js` (`drawUmbrellaWalker`, `drawSharedUmbrellaCouple`, `drawSeatedWaitingPerson`, `drawSingleLegAndShoe`, `drawBipedalCloseUp`, `drawSingleBlurredPedestrian`, `drawBlurredPassersby`, `drawBlurredPassingLegs`)
+- `styles/science-macro/` — Anatomical Macro & Physics Visualizers:
+  - `feather-wing.js` (`drawAnatomicalFeather`, `drawAnatomicalGoldenWing`, `drawWingToPaperMorph`)
+  - `huygens-pendulum.js` (`drawHuygensPendulums`, `drawHeadFrequencyOrb`, `drawOrbHarmonyArc` — 1665 Huygens coupled dual-pendulum beam & resonance visualizers)
+- `styles/night-desk-3d/` — Cinema-Grade Three.js Warm-Night Study Desk (v3.3):
+  - `desk-scene.js` (`createProceduralWoodTexture`, `createProceduralPaperTexture`, `createSoftDotTexture`, `createStarrySkyTexture`, `createMoonTexture`, `createNightDeskScene`)
+  - `origami-paper.js` (`createOrigamiRig`)
+- `styles/night-desk/` — 3/4 High-Angle 2D Night Desk Illustration Style:
+  - `env.js`, `props/` (`index.js`, `lamp.js`, `mug.js`, `books.js`, `plant.js`, `pencil.js`, `paper.js`, `hand.js`), `scenes/` (`opening.html`, `opening.cdn.html`, `standalone.html`)
+- `styles/silhouette-puppet/` — Cold-Fog Silhouette Puppet, 2D IK & Rim-Lit Actors:
+  - `STYLE.md`, `puppet.js`, `rimlit-actor.js`, `scenes/` (`puppet_studio.html`, `paper_wings_v1.html`)
 
-## Quick jsDelivr CDN Import (`night-desk`)
+## Quick jsDelivr CDN Import (`anime-rain-cinema` + `huygens-pendulum`)
 ```html
 <script type="module">
+  import { createFrameDSL } from 'https://cdn.jsdelivr.net/gh/Smliences/video-style-kit@main/core/canvas-dsl.js';
   import {
-    createDeskTextures, drawRoomWall, drawWalnutDesk,
-    drawTyndallCone, drawPerimeterVignette, drawFilmGrain
-  } from 'https://cdn.jsdelivr.net/gh/Smliences/video-style-kit@main/styles/night-desk/env.js';
-
-  import {
-    drawDeskLamp, getLampLightAnchor, drawCeramicMug, drawBookStack,
-    drawTerracottaPlant, drawHexPencil, drawOrigamiPaper, drawSilhouetteHand
-  } from 'https://cdn.jsdelivr.net/gh/Smliences/video-style-kit@main/styles/night-desk/props/index.js';
+    createRainNightAssets, drawNightCity, drawMidgroundStreetLife,
+    drawUmbrellaWalker, drawSharedUmbrellaCouple, drawCrosswalkSignal,
+    drawRippledWetAsphalt, applyCinemaPostGrade
+  } from 'https://cdn.jsdelivr.net/gh/Smliences/video-style-kit@main/styles/anime-rain-cinema/index.js';
+  import { drawHuygensPendulums } from 'https://cdn.jsdelivr.net/gh/Smliences/video-style-kit@main/styles/science-macro/huygens-pendulum.js';
 </script>
 ```

@@ -195,3 +195,24 @@ export function createFrameDSL(ctx, width = 1920, height = 1080) {
   };
   return fr;
 }
+
+// True elliptically-scaled feathered radial glow (zero hard-edge ellipse clipping!)
+export function drawSoftEllipseGlow(x, cx, cy, rx, ry, color, alpha, { midStop = 0.48, composite = 'lighter' } = {}) {
+  if (rx <= 1 || ry <= 1 || alpha <= 0.002) return;
+  x.save();
+  if (composite) x.globalCompositeOperation = composite;
+  x.translate(cx, cy);
+  x.scale(1, ry / rx);
+  const g = x.createRadialGradient(0, 0, 0, 0, 0, rx);
+  g.addColorStop(0, rgba(color, alpha));
+  g.addColorStop(midStop, rgba(color, alpha * 0.42));
+  g.addColorStop(0.82, rgba(color, alpha * 0.10));
+  g.addColorStop(1, rgba(color, 0));
+  x.fillStyle = g;
+  x.beginPath();
+  x.arc(0, 0, rx, 0, Math.PI * 2);
+  x.fill();
+  x.restore();
+}
+
+// Cinema-grade streetlamp with wet metallic edge & feathered wet-asphalt reflection (no hard ovals)
