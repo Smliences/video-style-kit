@@ -10,7 +10,7 @@ Multi-style Canvas 2D / Three.js / HTML code-to-video asset library. Shared prim
   - `cinema-player.js` (`drawCinemaSubtitles`, `videoToWallTime`, `createBgmSyncController`, `playNoiseFoley`, `playPlink`)
   - `hud-overlay.css` (fixed top badge, watermark, auto-highlighted subtitles)
   - `beat_timeline.json` (beat & SFX timeline template)
-- `styles/anime-rain-cinema/` — Makoto Shinkai-Style Rainy Night Anime Cinema Pack (v3.5.1):
+- `styles/anime-rain-cinema/` — Makoto Shinkai-Style Rainy Night Anime Cinema Pack (v3.6):
   - `index.js` (unified barrel export for the full style pack)
   - `rain-night-city.js` (`createRainNightAssets`, `drawNightCity`, `drawStreetLamp` [lightweight lamp], `drawBusShelter`, `drawFgPedestrian`, `drawRainLayers`, `drawForegroundBokeh`, `applyRainCinemaFinish`)
   - `cinema-fx.js` (`DEFAULT_LENS_DROPS`, `drawCinemaStreetLamp` [hero lamp with dynamic wet-asphalt reflection column], `drawVolumetricLampCone`, `drawLivingCityWindows`, `drawNocturnalRainClouds`, `drawTactileStreetDetails`, `drawDriftingRainSheets`, `drawRoadsideRainSpray`, `drawOpticalBokehHighlights`, `drawResonanceDustMotes`, `drawGroundMist`, `drawLensRaindrops`, `applyCinemaPostGrade` [supports `coldAmount`, `warmAmount`, `backlitRain`], `drawRippledWetAsphalt`, `drawUmbrellaRainSplashes`, `drawShelterRoofSplashes`)

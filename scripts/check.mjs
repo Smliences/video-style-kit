@@ -27,11 +27,68 @@ function walk(dir) {
   return out;
 }
 
-// Strip comments and string literals using a lightweight state machine (immune to regex literals)
+// Strip comments and string literals while preserving template `${...}` expressions
 function stripCommentsAndStrings(code) {
   let out = '';
   let i = 0;
   const n = code.length;
+  const scanTemplate = () => {
+    i++; // skip opening `
+    out += ' ';
+    while (i < n) {
+      if (code[i] === '\\') {
+        i += 2;
+      } else if (code[i] === '`') {
+        i++;
+        out += ' ';
+        return;
+      } else if (code[i] === '$' && code[i + 1] === '{') {
+        i += 2;
+        out += ' ';
+        let depth = 1;
+        while (i < n && depth > 0) {
+          const ch = code[i];
+          const next = code[i + 1];
+          if (ch === '/' && next === '/') {
+            i += 2;
+            while (i < n && code[i] !== '\n') i++;
+            out += ' ';
+          } else if (ch === '/' && next === '*') {
+            i += 2;
+            while (i < n && !(code[i] === '*' && code[i + 1] === '/')) i++;
+            i += 2;
+            out += ' ';
+          } else if (ch === '\'' || ch === '"') {
+            const q = ch;
+            i++;
+            while (i < n && code[i] !== q) {
+              if (code[i] === '\\') i++;
+              i++;
+            }
+            i++;
+            out += ' ';
+          } else if (ch === '`') {
+            scanTemplate();
+          } else if (ch === '{') {
+            depth++;
+            out += ch;
+            i++;
+          } else if (ch === '}') {
+            depth--;
+            if (depth > 0) out += ch;
+            else out += ' ';
+            i++;
+          } else {
+            out += ch;
+            i++;
+          }
+        }
+      } else {
+        i++;
+      }
+    }
+  };
+
   while (i < n) {
     const ch = code[i];
     const next = code[i + 1];
@@ -44,7 +101,7 @@ function stripCommentsAndStrings(code) {
       while (i < n && !(code[i] === '*' && code[i + 1] === '/')) i++;
       i += 2;
       out += ' ';
-    } else if (ch === '\'' || ch === '"' || ch === '`') {
+    } else if (ch === '\'' || ch === '"') {
       const q = ch;
       i++;
       while (i < n && code[i] !== q) {
@@ -53,6 +110,8 @@ function stripCommentsAndStrings(code) {
       }
       i++;
       out += ' ';
+    } else if (ch === '`') {
+      scanTemplate();
     } else {
       out += ch;
       i++;
@@ -146,6 +205,11 @@ if (coreMods['core/math.js'] && coreMods['core/canvas-dsl.js'] && coreMods['core
 
   const wt = videoToWallTime(10, [{ start: 2, end: 5, scale: 0 }, { start: 2, end: 5, scale: -1 }]);
   if (!Number.isFinite(wt) || wt !== 10) fail('videoToWallTime() failed scale<=0 guard');
+
+  const tplSample = stripCommentsAndStrings('const p = `M ${lerp(0, 10, 0.5)},0`; // fakeSym');
+  if (!/\blerp\b/.test(tplSample) || /\bfakeSym\b/.test(tplSample)) {
+    fail('stripCommentsAndStrings() failed template interpolation preservation check');
+  }
 }
 
 // 5. Every style pack must have an index.js barrel that resolves cleanly in Node ESM

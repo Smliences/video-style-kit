@@ -315,7 +315,7 @@ export function drawOpticalBokehHighlights(fr, t, alpha = 0.42) {
   x.restore();
 }
 
-// Floating luminous resonance dust motes for Huygens climax shots (11 & 17)
+// Floating luminous resonance dust motes for atmospheric highlight shots
 export function drawResonanceDustMotes(fr, cx, cy, t, { spreadX = 460, spreadY = 240, alpha = 0.75 } = {}) {
   for (let i = 0; i < 24; i++) {
     const h1 = ((i * 73 + 19) % 100) / 100;
