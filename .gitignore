@@ -1,0 +1,13 @@
+# Archives & sync artifacts
+*.zip
+.vsk-sync-test.txt
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Dependencies & logs
+node_modules/
+*.log

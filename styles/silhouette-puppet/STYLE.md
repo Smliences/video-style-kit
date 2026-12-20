@@ -24,6 +24,6 @@ A reusable design contract for code-driven Chinese knowledge & psychology shorts
 - **Minimalist Desk / MG Subtitle Style (Sans)**: Bold system sans-serif, dynamic position (`left-mid` vs `center-top`), amber highlight `#f5a646`.
 
 ## 4. Pacing & Beat Sync Rules
-- Establish a single source of truth in `templates/beat_timeline.json` (absolute seconds of the final video).
+- Establish a single source of truth in `core/beat_timeline.json` (absolute seconds of the final video).
 - **Never** time-stretch rendered segments in FFmpeg post-processing.
 - Physical hits use **anticipation (4 frames) -> beat-frame impact -> easeOutBack settle (6 frames)**.
