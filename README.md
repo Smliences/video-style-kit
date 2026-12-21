@@ -1,10 +1,11 @@
-# video-style-kit (v3.6.0)
+# video-style-kit (v3.7.0)
 
 Multi-style Canvas 2D / Three.js / HTML code-to-video asset library. Shared primitives live in `core/`, and every visual style is cleanly isolated under `styles/<style-name>/`.
 
 ## Architecture
 - `core/` — Cross-style shared utilities:
-  - `math.js` (`mulberry32`, `clamp`, `lerp`, `wrap`, `smooth`, `seg`, `prog`, `clampByte`, `easeOutCubic`, `easeInOutCubic`, `easeOutQuint`, `easeOutBack`, `easeInOutSine`, `getCachedPattern`)
+  - `math.js` (`mulberry32`, `clamp`, `lerp`, `wrap`, `smooth`, `seg`, `prog`, `clampByte`, `easeOutCubic`, `easeOutQuart`, `easeInOutCubic`, `easeOutQuint`, `easeOutBack`, `easeInOutSine`, `getCachedPattern`)
+  - `camera.js` (`computeClosedFormOverscan`, `withCameraTransform`, `drawDirectionalSpeedLines` — whole-scene camera transform with closed-form border-safe overscan & deterministic whip-pan speed lines)
   - `canvas-dsl.js` (`createFrameDSL`, `rng`, `rgba`, `mix`, `E`, `ss`, `fade`, `drawSoftEllipseGlow`)
   - `stage-fx.js` (legacy global IIFE for classic `<script>` scenes: palette blend, grain, vignette)
   - `cinema-player.js` (`drawCinemaSubtitles`, `videoToWallTime`, `createBgmSyncController`, `playNoiseFoley`, `playPlink`)
@@ -30,8 +31,9 @@ Multi-style Canvas 2D / Three.js / HTML code-to-video asset library. Shared prim
   - `props/` (`drawBookStack`, `drawSilhouetteHand`, `getLampLightAnchor`, `drawDeskLamp`, `drawCeramicMug`, `drawOrigamiPaper`, `drawHexPencil`, `drawTerracottaPlant`)
   - `scenes/` (`opening.html`, `opening.cdn.html`, `standalone.html`)
 - `styles/silhouette-puppet/` — Cold-Fog Silhouette Puppet, 2D IK & Rim-Lit Actors:
-  - `index.js` (ESM barrel export for `rimlit-actor.js`)
+  - `index.js` (ESM barrel export for `rimlit-actor.js` + `law-card.js`)
   - `rimlit-actor.js` (`drawOverheadHand`, `drawPaperPlane2D`, `drawRimLitCharacter`, `drawAnimatedFoldToPlane2D`)
+  - `law-card.js` (`DEFAULT_ROULETTE_STAMPS`, `drawCard3D`, `drawHeroPlaque`, `drawLawCardSequence` — black-gold 3D roulette draw & luxury Hero Plaque)
   - `STYLE.md`, `puppet.js` (legacy global IIFE for classic `<script>` scenes), `scenes/` (`puppet_studio.html`, `paper_wings_v1.html` — legacy demos)
 
 ## Repository Verification

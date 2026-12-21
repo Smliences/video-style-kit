@@ -4,3 +4,4 @@
  * Note: `puppet.js` is a legacy global IIFE script for classic `<script>` scenes.
  */
 export * from './rimlit-actor.js';
+export * from './law-card.js';

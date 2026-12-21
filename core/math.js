@@ -19,6 +19,7 @@ export const prog = (t, a, b) => (a === b ? (t >= b ? 1 : 0) : clamp((t - a) / (
 export const clampByte = (v) => Math.max(0, Math.min(255, Math.round(v)));
 
 export const easeOutCubic = (t) => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
+export const easeOutQuart = (t) => 1 - Math.pow(1 - clamp(t, 0, 1), 4);
 export const easeInOutCubic = (t) => {
   const c = clamp(t, 0, 1);
   return c < 0.5 ? 4 * c * c * c : 1 - Math.pow(-2 * c + 2, 3) / 2;
