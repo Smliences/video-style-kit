@@ -1,10 +1,20 @@
 /**
- * video-style-kit v3.1 — styles/science-macro/feather-wing.js
+ * video-style-kit v3.7.1 — styles/science-macro/feather-wing.js
  * Parametric anatomical feather, 3-tier golden wing skeleton, and 16-stream golden morph.
+ * Pure ESM, zero implicit globals, deterministic (zero Math.random).
  */
 import { clamp, lerp, easeOutCubic, easeInOutCubic, easeOutQuint } from '../../core/math.js';
 
-
+/**
+ * Draw a parametric anatomical feather (sheath -> membrane -> separated barbs).
+ *
+ * @param {CanvasRenderingContext2D} ctx
+ * @param {number} cx - Center X
+ * @param {number} cy - Center Y
+ * @param {number} len - Feather length in px
+ * @param {number} width - Feather vane width in px
+ * @param {{angle?: number, separation?: number, membrane?: number, wireOnly?: number, alpha?: number}} [opts]
+ */
 export function drawAnatomicalFeather(ctx, cx, cy, len, width, opts = {}) {
   const { angle = 0, separation = 1, membrane = 0, wireOnly = 0, alpha = 1 } = opts;
   if (alpha <= 0.01) return;
@@ -143,13 +153,22 @@ export function drawAnatomicalFeather(ctx, cx, cy, len, width, opts = {}) {
   ctx.restore();
 }
 
-export function drawAnatomicalGoldenWing(ctx, p) {
+/**
+ * Draw the 7-crease golden paper-airplane skeleton alongside a 3-tier anatomical bird wing.
+ *
+ * @param {CanvasRenderingContext2D} ctx
+ * @param {number} p - Unfold progress [0, 1]
+ * @param {{width?: number, height?: number}} [opts]
+ */
+export function drawAnatomicalGoldenWing(ctx, p, opts = {}) {
+  const W = opts.width ?? ctx?.canvas?.width ?? 1920;
+  const H = opts.height ?? ctx?.canvas?.height ?? 1080;
   ctx.save();
   ctx.shadowColor = 'rgba(255, 194, 72, 0.85)';
   ctx.shadowBlur = 18;
   ctx.lineCap = 'round';
 
-  // Left: Exact 7-crease golden paper-airplane skeleton inside faint glowing sheet frame (visual rhyme with Shots 4, 6, 19, 22!)
+  // Left: Exact 7-crease golden paper-airplane skeleton inside faint glowing sheet frame
   const lx = W * 0.26, ly = H * 0.44;
   const sw = 186 * (0.65 + 0.35 * p), sh = 236 * (0.65 + 0.35 * p);
   const hw = sw * 0.5;
@@ -230,7 +249,19 @@ export function drawAnatomicalGoldenWing(ctx, p) {
   ctx.restore();
 }
 
-export function drawWingToPaperMorph(ctx, targetX, targetY, cp, t, { width = 1280, height = 720 } = {}) {
+/**
+ * Draw 16 luminous golden feather ribbons converging onto a paper sheet's target anchor.
+ *
+ * @param {CanvasRenderingContext2D} ctx
+ * @param {number} targetX - Target paper center X
+ * @param {number} targetY - Target paper center Y
+ * @param {number} cp - Morph progress [0, 1]
+ * @param {number} [t=0] - Unused legacy time arg (kept for signature compatibility)
+ * @param {{width?: number, height?: number}} [opts]
+ */
+export function drawWingToPaperMorph(ctx, targetX, targetY, cp, t = 0, opts = {}) {
+  const width = opts.width ?? ctx?.canvas?.width ?? 1920;
+  const height = opts.height ?? ctx?.canvas?.height ?? 1080;
   const active = Math.sin(clamp(cp, 0, 1) * Math.PI);
   if (active <= 0.02) return;
   ctx.save();

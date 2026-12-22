@@ -19,7 +19,14 @@ function rotAroundAxis(p, a, b, theta) {
   ];
 }
 
-export function createOrigamiRig(THREE, paperTexture) {
+/**
+ * Create an articulated 3D 7-crease dart origami airplane + flexible paper sheet rig.
+ *
+ * @param {object} THREE - Three.js namespace
+ * @param {object|null} [paperTexture=null] - Optional diffuse paper CanvasTexture
+ * @returns {{origamiGroup: object, flexPaperMesh: object, paperMat: object, creaseGlowMat: object, updateFlexPaper: Function, setOrigamiFold: Function, dispose: () => void}}
+ */
+export function createOrigamiRig(THREE, paperTexture = null) {
   const paperMat = new THREE.MeshStandardMaterial({
     map: paperTexture || null,
     color: '#fbf5e8',
@@ -124,5 +131,13 @@ export function createOrigamiRig(THREE, paperTexture) {
     creaseGlowMat.opacity = clamp(creaseGlow, 0, 1);
   }
 
-  return { origamiGroup, flexPaperMesh, paperMat, creaseGlowMat, updateFlexPaper, setOrigamiFold };
+  function dispose() {
+    origamiGeo.dispose();
+    creaseGeo.dispose();
+    flexGeo.dispose();
+    paperMat.dispose();
+    creaseGlowMat.dispose();
+  }
+
+  return { origamiGroup, flexPaperMesh, paperMat, creaseGlowMat, updateFlexPaper, setOrigamiFold, dispose };
 }

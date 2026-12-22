@@ -127,11 +127,18 @@ export function drawRimLitCharacter(ctx, mode, p, x, y) {
   ctx.save();
   ctx.translate(x, y);
 
-  // Soft floor contact shadow
+  // Soft floor contact shadow (radial gradient avoids heavy per-frame ctx.filter blur)
   ctx.save();
-  ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
-  ctx.filter = 'blur(8px)';
-  ctx.beginPath(); ctx.ellipse(0, 4, mode === 'seated' ? 62 : 42, 10, 0, 0, Math.PI * 2); ctx.fill();
+  const rx = mode === 'seated' ? 68 : 48;
+  const ry = 13;
+  ctx.translate(0, 4);
+  ctx.scale(1, ry / rx);
+  const shGrad = ctx.createRadialGradient(0, 0, rx * 0.15, 0, 0, rx);
+  shGrad.addColorStop(0, 'rgba(0, 0, 0, 0.52)');
+  shGrad.addColorStop(0.65, 'rgba(0, 0, 0, 0.22)');
+  shGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  ctx.fillStyle = shGrad;
+  ctx.beginPath(); ctx.arc(0, 0, rx, 0, Math.PI * 2); ctx.fill();
   ctx.restore();
 
   const bodyGrad = ctx.createLinearGradient(-48, -220, 42, 0);
@@ -254,7 +261,8 @@ export function drawRimLitCharacter(ctx, mode, p, x, y) {
 export function drawAnimatedFoldToPlane2D(ctx, cx, cy, w, h, foldP, angle = -0.06, glow = 1.0) {
   const f = clamp(foldP, 0, 1);
   if (f >= 0.96) {
-    drawPaperPlane2D(ctx, cx - 6, cy, 0.56, angle - 0.04, { glow, flipX: -1 });
+    const planeScale = clamp((h / 200) * 0.56, 0.25, 2.5);
+    drawPaperPlane2D(ctx, cx - 6 * (planeScale / 0.56), cy, planeScale, angle - 0.04, { glow, flipX: -1 });
     return;
   }
   const p1 = easeInOutCubic(clamp(f / 0.34, 0, 1));           // 45° top corners fold in (house shape)
