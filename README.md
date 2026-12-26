@@ -1,4 +1,4 @@
-# video-style-kit (v3.7.0)
+# video-style-kit (v3.8.0)
 
 Multi-style Canvas 2D / Three.js / HTML code-to-video asset library. Shared primitives live in `core/`, and every visual style is cleanly isolated under `styles/<style-name>/`.
 
@@ -35,6 +35,10 @@ Multi-style Canvas 2D / Three.js / HTML code-to-video asset library. Shared prim
   - `rimlit-actor.js` (`drawOverheadHand`, `drawPaperPlane2D`, `drawRimLitCharacter`, `drawAnimatedFoldToPlane2D`)
   - `law-card.js` (`DEFAULT_ROULETTE_STAMPS`, `drawCard3D`, `drawHeroPlaque`, `drawLawCardSequence` — black-gold 3D roulette draw & luxury Hero Plaque)
   - `STYLE.md`, `puppet.js` (legacy global IIFE for classic `<script>` scenes), `scenes/` (`puppet_studio.html`, `paper_wings_v1.html` — legacy demos)
+
+- [**Gewu Puppet**](styles/gewu-puppet/README.md) — standalone SVG people, horses and riders; the renderer needs no React, build step or external assets.
+  - `index.js` (`createHumanoidRig`, `createHorseRig`, `createMountedRig`, `getSkeletonAnchorMap`, `HUMANOID_SKELETON`, `SKELETON_POSES`, `HORSE_GAITS`)
+  - [Interactive demo](styles/gewu-puppet/demo.html) — serve over HTTP; toggle mirroring, bones, wardrobe and gaits.
 
 ## Repository Verification
 ```bash
