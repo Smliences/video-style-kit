@@ -1,0 +1,45 @@
+name: video-style-kit check
+
+on:
+  push:
+    branches: [main, 'feat/**']
+    paths:
+      - 'core/**'
+      - 'styles/**'
+      - 'scripts/**'
+      - 'package.json'
+      - 'README.md'
+      - 'CHANGELOG.md'
+      - '.github/workflows/check.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'core/**'
+      - 'styles/**'
+      - 'scripts/**'
+      - 'package.json'
+      - 'README.md'
+      - 'CHANGELOG.md'
+      - '.github/workflows/check.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Node ${{ matrix.node-version }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: ['22.x', '24.x']
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+      - name: Run repository check
+        run: npm run check

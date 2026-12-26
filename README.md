@@ -41,6 +41,9 @@ Multi-style Canvas 2D / Three.js / HTML code-to-video asset library. Shared prim
   - [Interactive demo](styles/gewu-puppet/demo.html) — serve over HTTP; toggle mirroring, bones, wardrobe and gaits.
 
 ## Repository Verification
+
+- [Changelog](CHANGELOG.md) — public release history, including v3.8.0.
+
 ```bash
 npm run check
 ```
