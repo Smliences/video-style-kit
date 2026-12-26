@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>人马图谱 · 格物工坊</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--paper:#f2ead7;--gold:#efc07e;--quiet:#a6bcbb;--line:#345258}
+body{margin:0;background:#0c1c21;color:var(--paper);font:16px/1.5 system-ui,'PingFang SC',sans-serif}
+main{width:min(100%,1000px);margin:auto;padding:clamp(16px,4vw,44px)}
+header,nav,footer,.row,label{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,footer{justify-content:space-between}h1{font:600 clamp(28px,4vw,42px)/1.4 'Songti SC',serif;letter-spacing:.12em;margin:0}
+small,output{color:var(--quiet);font:14px/1.5 ui-monospace,monospace}small{letter-spacing:.12em}
+nav{margin:20px 0 12px;gap:8px}button,select{font:inherit;color:inherit;border:1px solid var(--line);border-radius:5px;background:transparent;min-height:40px;padding:6px 15px;cursor:pointer}
+button[aria-pressed=true],#play{background:var(--gold);border-color:var(--gold);color:#13272c}
+button:hover,select:hover{border-color:var(--gold)}:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+#stage{position:relative;display:grid;place-items:center;height:clamp(295px,57vh,630px);background:radial-gradient(ellipse at 50% 44%,#486566,#19383f 70%,#122e35);border-block:1px solid #557074;overflow:hidden}
+#stage::before{content:'';position:absolute;inset:0;background:linear-gradient(#e4edda0a 1px,transparent 1px),linear-gradient(90deg,#e4edda0a 1px,transparent 1px);background-size:48px 48px;background-position:center;pointer-events:none}
+#stage svg{position:absolute;width:97%;height:97%}#stage[data-kind=human] svg{height:161%;top:-23%}
+.row{margin:16px 0;gap:14px 25px}label{gap:8px;color:var(--quiet)}select{padding:5px 8px;color:var(--paper);background:#112b32}
+input{accent-color:var(--gold);cursor:pointer}input[type=checkbox]{width:17px;height:17px;margin:0}
+footer{border-top:1px solid var(--line);padding-top:16px}input[type=range]{flex:1;min-width:80px}output{font-variant-numeric:tabular-nums;color:var(--gold)}[hidden]{display:none}
+@media(max-width:540px){#stage{height:clamp(252px,87vw,430px)}button,select{font-size:15px;padding:6px 10px}.row{gap:12px 16px}footer{gap:8px}footer output{width:100%}small{font-size:12px}}
+</style>
+</head>
+<body><main>
+<header><h1>人马图谱</h1><small>格物工坊 / 01</small></header>
+<nav aria-label="查看模式"><button data-mode="mounted" aria-pressed="true">骑乘</button><button data-mode="horse" aria-pressed="false">单马</button><button data-mode="human" aria-pressed="false">人物</button></nav>
+<div id="stage" role="img" aria-label="侧视骑乘动作预览"></div>
+<div class="row">
+<label>步态<select id="gait"><option value="halt">驻足</option><option value="walk">慢行</option><option value="trot">快步</option><option value="gallop" selected>奔袭</option></select></label>
+<label hidden>动作<select id="pose"><option value="walk">行走</option><option value="run">奔跑</option><option value="kneel">跪姿</option><option value="sword_ready">持剑</option></select></label>
+<label>装束<select id="skin"><option value="armor">甲胄</option><option value="hanfu">汉服</option></select></label>
+<label>毛色<select id="coat"><option value="chestnut">栗色</option><option value="pearl">银白</option><option value="black">乌黑</option></select></label>
+<label><input type="checkbox" id="debug">叠骨</label><label><input type="checkbox" id="mirror">镜像</label>
+</div>
+<footer><button id="play">播放</button><button id="step">下一帧</button><input type="range" aria-label="当前帧" id="seek" min="0" max="359" value="23"><output id="clock"></output></footer>
+<noscript>请在支持 ES 模块的浏览器中打开并启用 JavaScript。</noscript>
+</main>
+<script type="module">
+import { createHumanoidRig, createHorseRig, createMountedRig } from './index.js';
+const el = id => document.getElementById(id);
+const stage = el('stage'), seek = el('seek'), play = el('play');
+const modes = document.querySelectorAll('[data-mode]');
+const fps = 30, length = Number(seek.max) + 1;
+let kind = 'mounted', actor, timer, start, frame = Number(seek.value);
+function seekTo(n) {
+  frame = n % length;
+  actor.render(stage, frame, fps);
+  seek.value = frame;
+  el('clock').value = `${String(frame).padStart(3,'0')} / ${seek.max} · ${fps} fps`;
+}
+function setup() {
+  const human = kind === 'human', horseOnly = kind === 'horse';
+  for (const button of modes) button.setAttribute('aria-pressed', String(button.dataset.mode === kind));
+  el('pose').parentElement.hidden = !human;
+  el('skin').parentElement.hidden = horseOnly;
+  el('gait').parentElement.hidden = el('coat').parentElement.hidden = human;
+  stage.dataset.kind = kind;
+  stage.setAttribute('aria-label', `${document.querySelector('[data-mode][aria-pressed=true]').textContent}动作预览`);
+  const shared = { flipX: el('mirror').checked, debug: el('debug').checked, scope: 'demo' };
+  const pose = el('pose').value;
+  const rider = createHumanoidRig({ ...shared, skin: el('skin').value, pose, view: 'side',
+    weapon: human && pose === 'sword_ready' ? 'long_sword' : 'none' });
+  const horse = createHorseRig({ ...shared, gait: el('gait').value, coat: el('coat').value });
+  actor = human ? rider : horseOnly ? horse : createMountedRig({ ...shared, rider, horse });
+  seekTo(frame);
+}
+function stop() {
+  cancelAnimationFrame(timer);
+  timer = undefined;
+  play.textContent = '播放';
+}
+function tick(now) {
+  const n = Math.max(0, Math.floor((now - start) * fps / 1000)) % length;
+  if (n !== frame) seekTo(n);
+  timer = requestAnimationFrame(tick);
+}
+play.onclick = () => {
+  if (timer !== undefined) return stop();
+  start = performance.now() - frame * 1000 / fps;
+  play.textContent = '暂停';
+  timer = requestAnimationFrame(tick);
+};
+el('step').onclick = () => { stop(); seekTo(frame + 1); };
+seek.oninput = () => { stop(); seekTo(Number(seek.value)); };
+for (const button of modes) button.onclick = () => { kind = button.dataset.mode; setup(); };
+document.querySelector('.row').onchange = setup;
+setup();
+</script></body></html>

@@ -1,10 +1,10 @@
 {
   "name": "video-style-kit",
-  "version": "3.7.0",
+  "version": "3.8.0",
   "type": "module",
   "description": "Multi-style Canvas 2D / Three.js / HTML code-to-video asset library organized as core/ + styles/<style-name>/.",
   "scripts": {
-    "check": "node scripts/check.mjs"
+    "check": "node scripts/check.mjs && node --test scripts/gewu.test.mjs"
   },
   "license": "MIT"
 }
