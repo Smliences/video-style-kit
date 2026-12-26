@@ -37,6 +37,7 @@ Multi-style Canvas 2D / Three.js / HTML code-to-video asset library. Shared prim
   - `STYLE.md`, `puppet.js` (legacy global IIFE for classic `<script>` scenes), `scenes/` (`puppet_studio.html`, `paper_wings_v1.html` — legacy demos)
 
 - [**Gewu Puppet**](styles/gewu-puppet/README.md) — standalone SVG people, horses and riders; the renderer needs no React, build step or external assets.
+  - `styles/gewu-puppet/ASSETS.md` — rules for small, generic, CDN-safe public assets.
   - `index.js` (`createHumanoidRig`, `createHorseRig`, `createMountedRig`, `getSkeletonAnchorMap`, `HUMANOID_SKELETON`, `SKELETON_POSES`, `HORSE_GAITS`)
   - [Interactive demo](styles/gewu-puppet/demo.html) — serve over HTTP; toggle mirroring, bones, wardrobe and gaits.
 
