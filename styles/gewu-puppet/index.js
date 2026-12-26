@@ -1,4 +1,4 @@
-﻿/** Gewu Puppet · zero-dependency, absolute-frame SVG actors (rig v1.0.0). */
+/** Gewu Puppet · zero-dependency, absolute-frame SVG actors (rig v1.0.0). */
 import {
   SkeletalFrame, HorseFrame, MountedFrame, DebugSkeletonSkin,
   PrototypeHanfuSkin, LamellarArmorSkin, HORSE_COATS,
@@ -78,8 +78,9 @@ function actor(kind, frameFn, props) {
 export function createHumanoidRig({
   character = 'messenger', age = 'adult', skin = 'hanfu', pose, view = 'front',
   weapon, seed, definition, clip, ik, poseBlend, blendToPose, blendToClip,
-  expression, mouthOpen, rimColor, scale, staticPose, debug, flipX, scope,
+  expression, mouthOpen, rimColor, scale, staticPose, debug, flipX, scope, detail = 'full',
 } = {}) {
+  if (!['full', 'far'].includes(detail)) throw Error(`Unknown detail: ${detail}`);
   const spec = character === 'messenger' ? messenger : character;
   if (!spec?.slots || !spec.palette || !spec.bodyScale) throw Error('Expected messenger or a CharacterSpec');
   if (!['front', 'side', 'back', 'silhouette'].includes(view)) throw Error(`Unknown view: ${view}`);
@@ -87,7 +88,7 @@ export function createHumanoidRig({
     spec, ageStage: lookup({ youth: 'youth', adult: 'prime', prime: 'prime', old: 'old' }, age, 'age'),
     skin: lookup(costumes, skin, 'skin'), pose, view, weaponOverride: weapon, seed, definition,
     clip, ik, poseBlend, blendToPose, blendToClip, expression, mouthOpen, rimColor, scale,
-    staticPose, debug, flipX, scope,
+    staticPose, debug, flipX, scope, detail,
   });
 }
 

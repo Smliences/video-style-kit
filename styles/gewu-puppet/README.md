@@ -32,7 +32,7 @@
 
 ## 接口
 
-- `createHumanoidRig(options)`：`character` 默认 `messenger`，或传完整自有角色对象（见入口的字段）；`age` 为 `youth | adult | old`；`skin` 为 `hanfu | armor | skeleton`。`pose` 见 `SKELETON_POSES`，例如 `walk` / `run` / `kneel`；`view` 为 `front | side | back | silhouette`。可传 `weapon`（`none | long_sword | spear | lantern | folding_fan | embroidery_needle`）、`definition`、`ik`、`clip`、`blendToPose`、`poseBlend`。外部自定义动作和角色应为可信输入。
+- `createHumanoidRig(options)`：`character` 默认 `messenger`，或传完整自有角色对象（见入口的字段）；`age` 为 `youth | adult | old`；`skin` 为 `hanfu | armor | skeleton`。`pose` 见 `SKELETON_POSES`，例如 `walk` / `run` / `kneel`；`view` 为 `front | side | back | silhouette`。可传 `weapon`（`none | long_sword | spear | lantern | folding_fan | embroidery_needle`）、`definition`、`ik`、`clip`、`blendToPose`、`poseBlend`。单独展示骑姿时可设 `pose:'ride', view:'side', detail:'far'`；人马组合的精度由马的 `detail` 决定。外部自定义动作和角色应为可信输入。
 - `createHorseRig(options)`：`coat` 为 `chestnut | pearl | black`，`gait` 为 `halt | walk | trot | gallop`，默认慢行。`gaitPlan` 优先，例如 `[{startSec:0,gait:'walk'},{startSec:2,gait:'gallop',transitionSec:1.2}]`。时刻为绝对秒，首项从 0 开始，过渡区间不能交叠。`detail:'far'` 适合远景，`skeletonOnly:true` 只看骨架。
 - `createMountedRig({rider,horse,...})`：传同一模块创建的人和马。骑乘固定侧身骑姿、鞍座和手脚约束，替代地面姿势、IK 和视角；沿用骑手比例、装束、武器和马的步态计划。`flipX`、`staticPose`、`debug` 按骑乘、马、人顺序取首个已设置的值。使用 `skeletonOnly:true` 看完整的人马骨架。
 - `rig.sample(frame,fps=30)` 返回未镜像、未作屏幕缩放的数值，不需要 DOM。人返回 `bones` 和 `locomotion`；马返回 `legs`、`travelX`、`speed`、`saddle`、`bit` 等；骑乘返回 `horse`、`rider`、`mount`、`hand`、`stirrup` 等。`getSkeletonAnchorMap(person.sample(12))` 读取人体关节。人体角度用度，马匹角度用弧度。`HUMANOID_SKELETON`、`SKELETON_POSES`、`HORSE_GAITS` 为内置定义。

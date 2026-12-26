@@ -1310,12 +1310,12 @@ function Stirrup({ ride, debug = false }) {
   const { stirrup: f, horse: { saddle: s } } = ride;
   return /* @__PURE__ */ element("g", { "data-tack": "stirrup", strokeLinecap: "round", fill: "none" }, /* @__PURE__ */ element("path", { d: `M${s.x + 8} ${s.y + 9} L${f.x - 7} ${f.y - 14}`, stroke: debug ? "#F39775" : leather2, strokeWidth: debug ? 1.5 : 3.5 }), /* @__PURE__ */ element("path", { d: `M${f.x - 9} ${f.y} q-2 -23 4 -18 q7 2 14 18 Z`, stroke: ink3, strokeWidth: 4.6 }), /* @__PURE__ */ element("path", { d: `M${f.x - 9} ${f.y} q-2 -23 4 -18 q7 2 14 18 Z`, stroke: gold, strokeWidth: 2 }));
 }
-var shadow = /* @__PURE__ */ element("ellipse", { cx: 0, cy: HORSE_GROUND + 1, rx: 140, ry: 6.5, fill: ink3, opacity: 0.36 });
+var shadow = () => /* @__PURE__ */ element("ellipse", { cx: 0, cy: HORSE_GROUND + 1, rx: 140, ry: 6.5, fill: ink3, opacity: 0.36 });
 var HorseFrame = (props) => {
   const { horseSkin: Skin = HorseSkin, coat = HORSE_COATS.chestnut, skeletonOnly, debug, style, flipX } = props;
   const horse = evaluateHorse(props), idPrefix = `horse_${props.scope}`;
   if (props.sampleOnly) return horse;
-  return /* @__PURE__ */ element("svg", { width: 460, height: 330, viewBox: "-230 -166 460 330", style }, /* @__PURE__ */ element("g", { transform: `scale(${flipX ? -1 : 1} 1)` }, !skeletonOnly && /* @__PURE__ */ element(fragment, null, shadow, /* @__PURE__ */ element(Skin, { horse, coat, detail: props.detail, idPrefix })), (skeletonOnly || debug) && /* @__PURE__ */ element(HorseSkeletonArt, { horse })));
+  return /* @__PURE__ */ element("svg", { width: 460, height: 330, viewBox: "-230 -166 460 330", style }, /* @__PURE__ */ element("g", { transform: `scale(${flipX ? -1 : 1} 1)` }, !skeletonOnly && /* @__PURE__ */ element(fragment, null, shadow(), /* @__PURE__ */ element(Skin, { horse, coat, detail: props.detail, idPrefix })), (skeletonOnly || debug) && /* @__PURE__ */ element(HorseSkeletonArt, { horse })));
 };
 var MountedFrame = (props) => {
   const {
@@ -1339,7 +1339,7 @@ var MountedFrame = (props) => {
   if (props.sampleOnly) return ride;
   const { horse, rider, mount } = ride;
   const idPrefix = `horse_${props.scope}`;
-  return /* @__PURE__ */ element("svg", { width: 460, height: 408, viewBox: "-230 -248 460 408", style, "data-gait": horse.gaitId, "data-travel": horse.travelX, "data-speed": horse.speed }, /* @__PURE__ */ element("g", { transform: `scale(${flipX ? -1 : 1} 1)` }, !skeletonOnly && /* @__PURE__ */ element(fragment, null, shadow, /* @__PURE__ */ element(Steed, { horse, detail, coat, idPrefix }), /* @__PURE__ */ element(Reins, { ride }), /* @__PURE__ */ element("g", { transform: matrixToSvg(mount), "data-rider": "ride" }, /* @__PURE__ */ element(
+  return /* @__PURE__ */ element("svg", { width: 460, height: 408, viewBox: "-230 -248 460 408", style, "data-gait": horse.gaitId, "data-travel": horse.travelX, "data-speed": horse.speed }, /* @__PURE__ */ element("g", { transform: `scale(${flipX ? -1 : 1} 1)` }, !skeletonOnly && /* @__PURE__ */ element(fragment, null, shadow(), /* @__PURE__ */ element(Steed, { horse, detail, coat, idPrefix }), /* @__PURE__ */ element(Reins, { ride }), /* @__PURE__ */ element("g", { transform: matrixToSvg(mount), "data-rider": "ride" }, /* @__PURE__ */ element(
     BoundSkin,
     {
       skin,

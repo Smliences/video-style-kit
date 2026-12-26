@@ -62,6 +62,23 @@ test('absolute gaitPlan survives random seeks, mirrors and separate gradient nam
   assert.ok(ids.length > 10); assert.equal(new Set(ids).size, ids.length);
 });
 
+test('a standalone seated pose supports the far outfit', () => {
+  const person = createHumanoidRig({pose:'ride', view:'side', detail:'far'});
+  assert.ok(treeText(person, 18).includes('"data-detail":"far"'));
+  assert.throws(() => createHumanoidRig({detail:'other'}), /detail/);
+});
+
+test('editing a shadow never affects later frames or another actor', () => {
+  const shadow = (actor, frame) => actor.tree(frame).children[0].children.flat(Infinity)
+    .find(node => node?.tag === 'ellipse');
+  const horse = createHorseRig(), mounted = createMountedRig({horse});
+  const original = shadow(horse, 18);
+  const previous = original.attrs.opacity;
+  original.attrs.opacity = 0;
+  assert.equal(shadow(mounted, 23).attrs.opacity, previous);
+  assert.equal(shadow(horse, 18).attrs.opacity, previous);
+});
+
 test('invalid inputs fail visibly, rather than returning a malformed SVG', () => {
   assert.throws(() => createMountedRig({horse:createHumanoidRig()}), /rider and horse/);
   assert.throws(() => createHorseRig({coat:'constructor'}), /coat/);
