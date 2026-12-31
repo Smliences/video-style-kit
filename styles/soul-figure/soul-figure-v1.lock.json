@@ -1,0 +1,11 @@
+{
+  "version": "1.0.0",
+  "lockfileSha256": "322d7e988ee911cd4042ef6f1dec9820c14e12ed8b1cd983645bf85455bc4790",
+  "sha256": {
+    "styles/soul-figure/episode.js": "fdf3d04f89ca65366b6fe712d0331bc534110f588c0d7a31072af9e5de0d66f6",
+    "styles/soul-figure/index.js": "72d7d1359bed4a774a57a488b09b6fd7622e3167de999faff80634677feaec0d",
+    "styles/soul-figure/rig.js": "030cef3ca27c789448e35152191dd2d190e583833e7143d3210ce98f7e6587de",
+    "styles/soul-figure/stage.js": "64e147784214a22d51868641303671123100972a99b822e40beb3cc3a7cf07dd",
+    "styles/soul-figure/typography.js": "0e4bfacfaacf2cb704d695ea2186e4657ec7f5c4d8c8134b3bb41c317b585001"
+  }
+}

@@ -1,5 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import * as soulFigureBarrel from '../styles/soul-figure/index.js';
 import {
   solveTwoBoneIK,
   computeRigGeometry,
@@ -127,4 +132,19 @@ test('createSoulEpisode + renderSoulFrame run cleanly in pure Node without DOM a
   assert.equal(ctxA.calls.length, ctxB.calls.length);
   assert.ok(ctxA.calls.some(([name]) => name === 'drawImage'));
   assert.ok(ctxA.calls.some(([name]) => name === 'fillText'));
+});
+
+test('frozen soul-figure v1.0.0 engine matches SHA-256 lockfile and 39-export public API', () => {
+  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+  const lock = JSON.parse(fs.readFileSync(path.join(root, 'styles/soul-figure/soul-figure-v1.lock.json'), 'utf8'));
+  assert.equal(lock.version, '1.0.0');
+  const computed = {};
+  for (const [rel, expectedHash] of Object.entries(lock.sha256)) {
+    const actualHash = crypto.createHash('sha256').update(fs.readFileSync(path.join(root, rel))).digest('hex');
+    assert.equal(actualHash, expectedHash, `Frozen file modified: ${rel}`);
+    computed[rel] = actualHash;
+  }
+  const actualLockHash = crypto.createHash('sha256').update(JSON.stringify(computed)).digest('hex');
+  assert.equal(actualLockHash, lock.lockfileSha256, 'lockfileSha256 mismatch');
+  assert.equal(Object.keys(soulFigureBarrel).length, 39);
 });

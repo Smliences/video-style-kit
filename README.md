@@ -41,7 +41,8 @@ Multi-style Canvas 2D / Three.js / HTML code-to-video asset library. Shared prim
   - `index.js` (`createHumanoidRig`, `createHorseRig`, `createMountedRig`, `getSkeletonAnchorMap`, `HUMANOID_SKELETON`, `SKELETON_POSES`, `HORSE_GAITS`)
   - [Interactive demo](styles/gewu-puppet/demo.html) — serve over HTTP; toggle mirroring, bones, wardrobe and gaits.
 
-- [**Soul Figure**](styles/soul-figure/README.md) — volumetric frosted-soul 2-bone IK cinema engine (`Canvas 2D`, zero build, works in plain HTML, Chrome CDP, and a 40-line Remotion `<canvas>` wrapper):
+- [**Soul Figure**](styles/soul-figure/README.md) — volumetric frosted-soul 2-bone IK cinema engine (`Canvas 2D`, zero build, frozen v1.0.0 via `STYLE.md` + `soul-figure-v1.lock.json`, works in plain HTML, Chrome CDP, and a 40-line Remotion `<canvas>` wrapper):
+  - `styles/soul-figure/STYLE.md` & `styles/soul-figure/soul-figure-v1.lock.json` — formal visual contract and SHA-256 engine freeze lock.
   - `index.js` (`createSoulEpisode`, `renderSoulFrame`, `solveTwoBoneIK`, `computeRigGeometry`, `drawSoulCharacter`, `drawShadowCharacter`, `drawStoryGuest`, `storySteps`, `settleStoryStance`, `drawPlantedHeels`, `getBloomBuffer`, `compositeBloom`, `storyCamera`, `storyGlow`, `drawAtmosphereBase`, `drawGroundContact`, `drawLedge`, `drawDriftingDust`, `drawMirrorWaterSurface`, `drawWaterlineShimmer`, `withWaterMirror`, `drawWaterRipples`, `drawConstellation`, `drawFogTypography`, `SOUL_FONTS`, `DEFAULT_TYPOGRAPHY_TIMINGS`, `DEFAULT_DUST`, `DEFAULT_FIREFLIES`)
   - [Interactive demo](styles/soul-figure/demo.html) — serve over HTTP; toggle `3:4`, `9:16`, and `16:9` aspects.
 
