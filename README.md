@@ -1,4 +1,4 @@
-# video-style-kit (v3.8.0)
+# video-style-kit (v3.9.0)
 
 Multi-style Canvas 2D / Three.js / HTML code-to-video asset library. Shared primitives live in `core/`, and every visual style is cleanly isolated under `styles/<style-name>/`.
 
@@ -41,9 +41,13 @@ Multi-style Canvas 2D / Three.js / HTML code-to-video asset library. Shared prim
   - `index.js` (`createHumanoidRig`, `createHorseRig`, `createMountedRig`, `getSkeletonAnchorMap`, `HUMANOID_SKELETON`, `SKELETON_POSES`, `HORSE_GAITS`)
   - [Interactive demo](styles/gewu-puppet/demo.html) — serve over HTTP; toggle mirroring, bones, wardrobe and gaits.
 
+- [**Soul Figure**](styles/soul-figure/README.md) — volumetric frosted-soul 2-bone IK cinema engine (`Canvas 2D`, zero build, works in plain HTML, Chrome CDP, and a 40-line Remotion `<canvas>` wrapper):
+  - `index.js` (`createSoulEpisode`, `renderSoulFrame`, `solveTwoBoneIK`, `computeRigGeometry`, `drawSoulCharacter`, `drawShadowCharacter`, `drawStoryGuest`, `storySteps`, `settleStoryStance`, `drawPlantedHeels`, `getBloomBuffer`, `compositeBloom`, `storyCamera`, `storyGlow`, `drawAtmosphereBase`, `drawGroundContact`, `drawLedge`, `drawDriftingDust`, `drawMirrorWaterSurface`, `drawWaterlineShimmer`, `withWaterMirror`, `drawWaterRipples`, `drawConstellation`, `drawFogTypography`, `SOUL_FONTS`, `DEFAULT_TYPOGRAPHY_TIMINGS`, `DEFAULT_DUST`, `DEFAULT_FIREFLIES`)
+  - [Interactive demo](styles/soul-figure/demo.html) — serve over HTTP; toggle `3:4`, `9:16`, and `16:9` aspects.
+
 ## Repository Verification
 
-- [Changelog](CHANGELOG.md) — public release history, including v3.8.0.
+- [Changelog](CHANGELOG.md) — public release history, including v3.9.0.
 
 ```bash
 npm run check

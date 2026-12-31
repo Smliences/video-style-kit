@@ -2,6 +2,15 @@
 
 所有值得关注的公开变化记录在这里。公共包通过 Git tag 发布；生产环境请固定具体版本，不要依赖 `main`。
 
+## [3.9.0] - 2027-01-01
+
+### Added
+
+- 新增 `styles/soul-figure/` 零构建、纯 ES Module 体积雾灵魂小人风格包（`rig.js`、`stage.js`、`typography.js`、`episode.js`、`index.js`）。
+- 导出解析式双骨 IK（`solveTwoBoneIK`、`computeRigGeometry`）、头部自发光磨砂主角（`drawSoulCharacter`）、暗灰对比群演（`drawShadowCharacter`、`drawStoryGuest`）及锁地步态/站姿收稳原语（`storySteps`、`settleStoryStance`、`drawPlantedHeels`）。
+- 导出相机同步的 `0.36x` 离屏高斯体积雾辉光（`getBloomBuffer`、`storyCamera`、`compositeBloom`）、镜面水波倒影（`withWaterMirror`、`drawWaterRipples`）、参数化星座连线（`drawConstellation`）与可配置三层雾光字幕（`drawFogTypography`）。
+- 新增声明式单期运行器 `createSoulEpisode()` / `renderSoulFrame()`、离线交互演示页 [Soul Figure 演示台](styles/soul-figure/demo.html)、Remotion 薄壳接法文档与 `scripts/soul-figure.test.mjs` 单元测试。
+
 ## [3.8.0] - 2026-12-26
 
 ### Added
@@ -33,4 +42,5 @@
 - 为 origami paper 增加 WebGL 资源释放入口。
 - 修正 rimlit actor 的细节和兼容性问题。
 
+[3.9.0]: https://github.com/Smliences/video-style-kit/releases/tag/v3.9.0
 [3.8.0]: https://github.com/Smliences/video-style-kit/releases/tag/v3.8.0
