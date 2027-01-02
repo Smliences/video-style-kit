@@ -5,8 +5,13 @@
  * - fx-widgets.js: independent Canvas 2D motifs, no renderer required
  */
 export { ZODIAC_THEMES, getZodiacTheme } from './themes.js';
-export { ZODIAC_IDS, createZodiacSampler } from './models.js';
-export { ZODIAC_FORMS, createZodiacParticleEngine } from './particle-engine.js';
+export { ZODIAC_IDS, createStarRandom, createZodiacSampler } from './models.js';
+export {
+  ZODIAC_FORMS,
+  ZODIAC_CONSTELLATION_MAPS,
+  ZODIAC_POINT_FRAGMENT_SHADER,
+  createZodiacParticleEngine,
+} from './particle-engine.js';
 export {
   brakingProgress,
   drawParticleHeart,

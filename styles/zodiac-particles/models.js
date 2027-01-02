@@ -38,6 +38,7 @@ export function createStarRandom(seed) {
  * @param {object} THREE Host Three.js module.
  * @param {{seed?:number}} [options] Integer offset into the default seed stream.
  * @returns {(id:string) => import('three').BufferGeometry} Caller owns each result.
+ * Call sample.release() or sample.dispose() to drop the cached distribution.
  * Attributes: position, normal, style (metal, power, size, kind), dust (phase seeds)
  * and weights (crown, eye, ornament masks). Samples are interleaved for drawRange.
  */
@@ -154,7 +155,13 @@ export function createZodiacSampler(THREE, { seed = 0 } = {}) {
         );
       return centers;
     }
-    return { add, bead, facet, trail, ellipse, blade, bins };
+    function dispose() {
+      for (const parts of bins.values()) {
+        for (const geometry of parts) geometry.dispose();
+      }
+      bins.clear();
+    }
+    return { add, bead, facet, trail, ellipse, blade, bins, dispose };
   }
 
   const skull = [
@@ -475,7 +482,9 @@ export function createZodiacSampler(THREE, { seed = 0 } = {}) {
       [0.74, 0.746, 0.055, -3.037, 'base'],
     ];
     for (const [top, bottom, high, level, material] of baseParts) {
-      const base = new THREE.CylinderGeometry(top, bottom, high, 12).toNonIndexed();
+      const cylinder = new THREE.CylinderGeometry(top, bottom, high, 12);
+      const base = cylinder.toNonIndexed();
+      cylinder.dispose();
       base.computeVertexNormals();
       add(material, base, [0, level, 0], [1, 1, 0.841]);
     }
@@ -1033,8 +1042,11 @@ export function createZodiacSampler(THREE, { seed = 0 } = {}) {
         }
       }
       if (normal.y > 0.66 && sparks.every((s) => s.distanceTo(normal) > 0.29)) {
-        sparks.push(normal.clone());
-        dot(normal.x, normal.y, normal.z, rand() < warm ? 1 : 0, 1.05, 6 + rand() * 5, 9, 'crown');
+        // The extremum is a position. Only its radial lighting direction is unit length.
+        const tip = normal.clone();
+        sparks.push(tip);
+        normal.normalize();
+        dot(tip.x, tip.y, tip.z, rand() < warm ? 1 : 0, 1.05, 6 + rand() * 5, 9, 'crown');
       }
     }
     const counts = {
@@ -1198,17 +1210,30 @@ export function createZodiacSampler(THREE, { seed = 0 } = {}) {
     return geometry;
   }
 
-  let common;
-  return function sampleZodiacModel(id) {
-    if (!ZODIAC_IDS.includes(id)) throw new RangeError('Unknown zodiac sign: ' + id);
-    if (!common) {
-      const body = workshop();
-      portrait(body);
-      drapery(body);
-      common = distribution(body, false);
+  // The table retains only position/normal attributes. Release the temporary
+  // geometries (including crown meshes) as soon as their tables are built.
+  function buildDistribution(id) {
+    const work = workshop();
+    try {
+      if (id) regalia(work, id);
+      else {
+        portrait(work);
+        drapery(work);
+      }
+      return distribution(work, Boolean(id));
+    } finally {
+      work.dispose();
     }
-    const crown = workshop();
-    regalia(crown, id);
-    return stars(common, distribution(crown, true), id);
-  };
+  }
+
+  let common;
+  function sampleZodiacModel(id) {
+    if (!ZODIAC_IDS.includes(id)) throw new RangeError('Unknown zodiac sign: ' + id);
+    common ??= buildDistribution();
+    return stars(common, buildDistribution(id), id);
+  }
+  function release() {
+    common = undefined;
+  }
+  return Object.assign(sampleZodiacModel, { release, dispose: release });
 }

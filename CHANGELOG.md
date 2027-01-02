@@ -2,6 +2,11 @@
 
 所有值得关注的公开变化记录在这里。公共包通过 Git tag 发布；生产环境请固定具体版本，不要依赖 `main`。
 
+## 3.10.1 (Unreleased)
+
+- 修复星座粒子的 sRGB 配色、头冠星芒法线、眼部星芒半径和多种子缓存。支持零尺寸挂载、释放采样缓存和幂等销毁。
+- 从公共入口导出 `ZODIAC_CONSTELLATION_MAPS`、`createStarRandom` 和 `ZODIAC_POINT_FRAGMENT_SHADER`。增加引擎、特效及真实 Three.js 采样测试。
+
 ## 3.10.0 (Unreleased)
 
 ### Added

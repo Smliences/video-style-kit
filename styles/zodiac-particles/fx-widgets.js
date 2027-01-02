@@ -11,21 +11,28 @@ const { sin, cos, abs, min } = Math;
 const TAU = 2 * Math.PI;
 const sat = (value) => clamp(value, 0, 1);
 const cache = new WeakMap();
+const SEED_LIMIT = 16;
 
 // Keep immutable samples and sprite tiles local to each rendering context.
 function resources(ctx, seed) {
+  if (!Number.isSafeInteger(seed)) throw new TypeError('Expected an integer seed');
   let state = cache.get(ctx);
   if (!state) {
-    state = { bloom: new Map(), stars: new Map(), dots: new Map() };
+    state = { bloom: new Map(), stars: new Map(), dots: new Map(), samples: new Map() };
     cache.set(ctx, state);
   }
-  if (state.seed !== seed) {
-    if (!Number.isSafeInteger(seed)) throw new TypeError('Expected an integer seed');
+  // Map insertion order tracks recency across motifs sharing this canvas.
+  const { samples } = state;
+  let seeds = samples.get(seed);
+  if (seeds) {
+    samples.delete(seed);
+  } else {
     const rng = createStarRandom(seed);
-    state.seeds = Array.from({ length: 2180 }, () => Array.from({ length: 6 }, rng));
-    state.seed = seed;
+    seeds = Array.from({ length: 2180 }, () => Array.from({ length: 6 }, rng));
+    if (samples.size >= SEED_LIMIT) samples.delete(samples.keys().next().value);
   }
-  return state;
+  samples.set(seed, seeds);
+  return { state, seeds };
 }
 
 function tileFor(ctx, size) {
@@ -60,7 +67,7 @@ function widget(fr, options, draw) {
   const { x = W / 2, y = H / 2, scale = 1, theme = 'a', seed = 91342 } = options;
   const unit = (min(W, H) / 1080) * scale;
   const c = getZodiacTheme(theme);
-  const state = resources(g, seed);
+  const { state, seeds } = resources(g, seed);
   const colors = [c.blue, c.ice, c.metal, c.fire];
   function speck(x, y, r, tone) {
     const color = colors[tone];
@@ -72,7 +79,7 @@ function widget(fr, options, draw) {
     g.translate(x, y);
     g.scale(unit, unit);
     g.globalCompositeOperation = 'lighter';
-    return draw({ g, t, c, state, speck, seeds: state.seeds });
+    return draw({ g, t, c, state, speck, seeds });
   } finally {
     g.restore();
   }
@@ -331,6 +338,7 @@ export function drawParticleProfiles(fr, options = {}) {
 /** Draw one anamorphic eye spark at the supplied anchor. Use side = -1 or 1 for the ghosts. */
 export function drawAnamorphicEye(fr, options = {}) {
   const { side = 1, closeUp = false, radius = 60 } = options;
+  if (!Number.isFinite(radius) || radius <= 0) return;
   const beat = sat(options.beat ?? 0),
     flare = sat(options.flare ?? 0);
   const power = closeUp ? 0.76 + 0.23 * beat : 0.8 + 0.17 * beat;
@@ -354,7 +362,7 @@ export function drawAnamorphicEye(fr, options = {}) {
       star(g, x - 8, y - 7, 14, '#ffffff', power);
     }
     if (flare > 0.002) {
-      beam(g, x, y, min(682, (radius / 0.19) * 2.18), c.blue, flare, 1.05);
+      beam(g, x, y, min(682, (size / 0.19) * 2.18), c.blue, flare, 1.05);
       beam(g, x, y, 340, c.ice, flare, 0.48);
       glow(g, x, y, 82, 23, c.blue, flare * 0.47);
       star(g, x, y, 39, c.ice, flare, 2.6);

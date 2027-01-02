@@ -118,7 +118,7 @@ const vertexShader = /* glsl */ `
       gl_PointSize=covered;
     }
   `;
-const fragmentShader = /* glsl */ `
+export const ZODIAC_POINT_FRAGMENT_SHADER = /* glsl */ `
     varying vec3 lightColor;
     varying float star, soft;
     void main(){
@@ -137,7 +137,7 @@ const fragmentShader = /* glsl */ `
   `;
 
 // Paths are normalized to a 100-unit box. Repeated indices close branches.
-const maps = {
+export const ZODIAC_CONSTELLATION_MAPS = Object.freeze({
   aries: [
     [0, 31, 69, 92, 100],
     [56, 25, 27, 74, 94],
@@ -198,9 +198,14 @@ const maps = {
     [53, 37, 53, 68, 58, 73, 77, 88, 81, 65, 49, 55, 29, 17, 0],
     [0, 1, 2, 3, 0, 3, 4, 5, 6, 7, 8, 9, 10, 11, 7, 6, 12, 13, 14],
   ],
-};
+});
+for (const paths of Object.values(ZODIAC_CONSTELLATION_MAPS)) {
+  paths.forEach(Object.freeze);
+  Object.freeze(paths);
+}
+
 function starMap(g, id, x, y, width, height, palette, detail) {
-  const [xs, ys, ids] = maps[id];
+  const [xs, ys, ids] = ZODIAC_CONSTELLATION_MAPS[id];
   g.save();
   g.translate(x, y);
   g.beginPath();
@@ -283,7 +288,7 @@ function clouds(seed, canvas) {
     density[i] =
       pow(max(0, f - 0.28), 2.7) * 11 * (0.09 + 0.84 * bell(diagonal / 0.24) + 0.2 * bell((diagonal - 0.4) / 0.14));
   }
-  return (ctx, w, h, palette) => {
+  function paint(ctx, w, h, palette) {
     for (let i = 0; i < density.length; i++) {
       const d = density[i];
       for (let k = 0; k < 3; k++) pixels.data[4 * i + k] = base[k] + palette.sky[k] * 0.13 + d * 0.34 * palette.haze[k];
@@ -291,7 +296,11 @@ function clouds(seed, canvas) {
     }
     g.putImageData(pixels, 0, 0);
     ctx.drawImage(backdrop, 0, 0, w, h);
-  };
+  }
+  function dispose() {
+    backdrop.width = backdrop.height = 0;
+  }
+  return { paint, dispose };
 }
 function armillary(g, x, y, scale, id, phase, theme, seed) {
   const rand = createStarRandom(seed + 139 + phase * 831);
@@ -369,26 +378,37 @@ function validateForm(form) {
  * @param {string} [options.theme='a'] Palette ID.
  * @param {string} [options.form='breath'] Particle motion.
  * @param {number} [options.seed=0] Integer offset for sampling and the sky.
+ * @param {boolean} [options.forceContextLoss=false] Release the exclusive WebGL context on disposal.
  */
 export function createZodiacParticleEngine(
   THREE,
-  { canvas, background, id = 'aries', theme = 'a', form = 'breath', seed = 0 } = {},
+  {
+    canvas,
+    background,
+    id = 'aries',
+    theme = 'a',
+    form = 'breath',
+    seed = 0,
+    forceContextLoss: loseOnDispose = false,
+  } = {},
 ) {
   let palette = getZodiacTheme(theme);
   validateForm(form);
   if (!canvas || !background || canvas === background)
     throw new TypeError('Expected separate canvas and background elements');
+  if (![canvas.width, canvas.height].every((v) => Number.isFinite(v) && v >= 0))
+    throw new RangeError('Expected non-negative finite initial dimensions');
   const g = background.getContext('2d');
   if (!g) throw new Error('Canvas 2D unavailable');
   const sample = createZodiacSampler(THREE, { seed });
-  const geometry = sample(id);
   const context = canvas.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance' });
   if (!context) throw new Error('WebGL2 unavailable');
+  const geometry = sample(id);
   const renderer = new THREE.WebGLRenderer({ canvas, context, alpha: false, antialias: false });
   const camera = new THREE.OrthographicCamera(0, 1, 1, 0, 0.01, 6000);
   camera.position.z = 3000;
   const scene = new THREE.Scene();
-  const paintClouds = clouds(seed, background);
+  let sky;
   const colorKeys = { uBlue: 'blue', uDeep: 'deep', uIce: 'ice', uMetal: 'metal', uFire: 'fire' };
   const uniforms = {
     uClock: { value: 0 },
@@ -397,33 +417,43 @@ export function createZodiacParticleEngine(
     uBurst: { value: 0 },
     uPixel: { value: 1 },
   };
-  for (const name in colorKeys) uniforms[name] = { value: new THREE.Color() };
+  for (const name in colorKeys) uniforms[name] = { value: new THREE.Vector3() };
   const material = new THREE.ShaderMaterial({
     uniforms,
     vertexShader,
-    fragmentShader,
+    fragmentShader: ZODIAC_POINT_FRAGMENT_SHADER,
     transparent: true,
     depthWrite: false,
     depthTest: false,
     blending: THREE.AdditiveBlending,
   });
-  const cloud = new THREE.Points(geometry, material);
+  let cloud = new THREE.Points(geometry, material);
   cloud.frustumCulled = false;
   scene.add(cloud);
+  let disposed = false;
   let width, height, dpr, scale, offset;
+  function assertActive() {
+    if (disposed) throw new Error('Zodiac particle engine has been disposed');
+  }
   function paintStage() {
+    if (!width) return;
     const { peak, phase } = cloud.geometry.userData;
     scale = min(height / (max(1.84, peak) + 3.53), width / 4.92);
     offset = 0.5 * (3.06 - max(1.84, peak));
     uniforms.uSeed.value = phase * 1.824;
-    for (const name in colorKeys) uniforms[name].value.set(palette[colorKeys[name]]).convertLinearToSRGB();
+    // The shader emits sRGB directly. Bypass the host's global color transforms.
+    for (const [name, key] of Object.entries(colorKeys)) {
+      const rgb = Number.parseInt(palette[key].slice(1), 16);
+      uniforms[name].value.set((rgb >> 16) / 255, ((rgb >> 8) & 255) / 255, (rgb & 255) / 255);
+    }
     g.save();
     // Rounding a fractional pixel ratio can leave partially covered edge pixels.
     // Clear the full physical buffer before painting a new sign or palette.
     g.resetTransform();
     g.clearRect(0, 0, background.width, background.height);
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    paintClouds(g, width, height, palette);
+    sky ??= clouds(seed, background);
+    sky.paint(g, width, height, palette);
     const rand = createStarRandom(seed + 13254);
     g.globalCompositeOperation = 'lighter';
     for (let j = 0; j < (width * height) / 305; j++) {
@@ -453,6 +483,7 @@ export function createZodiacParticleEngine(
 
   /** Resize both backing buffers. Supply logical pixels and an explicit pixel ratio. */
   function resize(w, h, pixelRatio = 1) {
+    assertActive();
     if (![w, h, pixelRatio].every((v) => Number.isFinite(v) && v > 0))
       throw new RangeError('Expected positive finite dimensions and pixel ratio');
     width = w;
@@ -468,6 +499,7 @@ export function createZodiacParticleEngine(
     paintStage();
   }
   function setSign(next) {
+    assertActive();
     if (id === next) return;
     const nextGeometry = sample(next);
     cloud.geometry.dispose();
@@ -476,18 +508,22 @@ export function createZodiacParticleEngine(
     paintStage();
   }
   function setTheme(next) {
+    assertActive();
     const color = getZodiacTheme(next);
     if (palette === color) return;
     palette = color;
     paintStage();
   }
   function setForm(next) {
+    assertActive();
     form = validateForm(next);
   }
   /** Seek by absolute seconds. Burst progress is normalized and may be animated independently. */
   function render(time, { progress = time - floor(time), zoom = 1, yaw = 0, pitch = 0 } = {}) {
+    assertActive();
     if (![time, progress, zoom, yaw, pitch].every(Number.isFinite) || zoom <= 0)
       throw new RangeError('Invalid particle pose');
+    if (!width) return;
     const breath = form === 'solid' ? 0 : 1;
     const phase = time + uniforms.uSeed.value;
     cloud.rotation.set(
@@ -505,11 +541,22 @@ export function createZodiacParticleEngine(
     uniforms.uPixel.value = scale * 0.072 * density * dpr * pow(zoom, 0.64);
     renderer.render(scene, camera);
   }
-  function dispose() {
+  /** Destruction is terminal. Request context loss only for an exclusive canvas. */
+  function dispose({ forceContextLoss = loseOnDispose } = {}) {
+    if (disposed) return;
+    disposed = true;
+    scene.remove(cloud);
     cloud.geometry.dispose();
+    cloud = undefined;
     material.dispose();
+    sample.release();
+    sky?.dispose();
+    sky = undefined; // Drop the paint closure and its density / pixel buffers.
     renderer.dispose();
+    if (forceContextLoss) renderer.forceContextLoss?.();
   }
-  resize(canvas.width, canvas.height);
+  // A newly mounted canvas may not have a layout yet. Delay drawing until
+  // the first positive resize instead of constructing a degenerate camera.
+  if (canvas.width && canvas.height) resize(canvas.width, canvas.height);
   return { resize, setSign, setTheme, setForm, render, dispose };
 }
