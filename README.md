@@ -1,4 +1,4 @@
-# video-style-kit (v3.9.0)
+# video-style-kit (v3.10.0)
 
 Multi-style Canvas 2D / Three.js / HTML code-to-video asset library. Shared primitives live in `core/`, and every visual style is cleanly isolated under `styles/<style-name>/`.
 
@@ -46,9 +46,12 @@ Multi-style Canvas 2D / Three.js / HTML code-to-video asset library. Shared prim
   - `index.js` (`createSoulEpisode`, `renderSoulFrame`, `solveTwoBoneIK`, `computeRigGeometry`, `drawSoulCharacter`, `drawShadowCharacter`, `drawStoryGuest`, `storySteps`, `settleStoryStance`, `drawPlantedHeels`, `getBloomBuffer`, `compositeBloom`, `storyCamera`, `storyGlow`, `drawAtmosphereBase`, `drawGroundContact`, `drawLedge`, `drawDriftingDust`, `drawMirrorWaterSurface`, `drawWaterlineShimmer`, `withWaterMirror`, `drawWaterRipples`, `drawConstellation`, `drawFogTypography`, `SOUL_FONTS`, `DEFAULT_TYPOGRAPHY_TIMINGS`, `DEFAULT_DUST`, `DEFAULT_FIREFLIES`)
   - [Interactive demo](styles/soul-figure/demo.html) — serve over HTTP; toggle `3:4`, `9:16`, and `16:9` aspects.
 
+- [**Zodiac Particles**](styles/zodiac-particles/README.md) — twelve procedural crowns, seeded WebGL2 portraits and independent Canvas 2D effects. The host supplies Three.js.
+  - `index.js` (`ZODIAC_THEMES`, `getZodiacTheme`, `ZODIAC_IDS`, `createZodiacSampler`, `ZODIAC_FORMS`, `createZodiacParticleEngine`, `brakingProgress`, `drawParticleHeart`, `drawBrakingRuler`, `drawParticleProfiles`, `drawAnamorphicEye`)
+
 ## Repository Verification
 
-- [Changelog](CHANGELOG.md) — public release history, including v3.9.0.
+- [Changelog](CHANGELOG.md) — release history and unreleased changes.
 
 ```bash
 npm run check

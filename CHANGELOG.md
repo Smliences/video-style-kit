@@ -2,6 +2,12 @@
 
 所有值得关注的公开变化记录在这里。公共包通过 Git tag 发布；生产环境请固定具体版本，不要依赖 `main`。
 
+## 3.10.0 (Unreleased)
+
+### Added
+
+- 新增 [Zodiac Particles](styles/zodiac-particles/README.md) 风格包，提供十二星座几何采样器、三套光色、三种 WebGL2 粒子形态和四个独立 Canvas 2D 特效。Three.js 由宿主传入。
+
 ## [3.9.0] - 2027-01-01
 
 ### Added
